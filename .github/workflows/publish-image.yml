@@ -88,3 +88,14 @@ jobs:
             echo
             printf 'Kubernetes image: `%s`\n' "$IMAGE@$digest"
           } >> "$GITHUB_STEP_SUMMARY"
+
+          # Only promote a verified image while its commit is still at the tip of main.
+          head=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
+          if [[ "$head" != "$GITHUB_SHA" ]]; then
+            echo "Skipping latest because main has advanced to $head." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          docker buildx imagetools create --tag "$IMAGE:latest" "$IMAGE@$digest"
+          docker buildx imagetools inspect "$IMAGE:latest" --raw > "$RUNNER_TEMP/latest.json"
+          cmp "$RUNNER_TEMP/index.json" "$RUNNER_TEMP/latest.json"
+          printf '\nVerified alias: `%s:latest`\n' "$IMAGE" >> "$GITHUB_STEP_SUMMARY"

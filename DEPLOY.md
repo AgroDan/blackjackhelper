@@ -30,7 +30,7 @@ After review, include the workflow, Dockerfile, .dockerignore, server.go and Bla
 
 The workflow uses the repository GITHUB_TOKEN with contents read and packages write. No personal token or cluster credentials go in Actions. New GHCR packages default to private. If the package already exists, confirm its visibility is private and grant AgroDan/blackjackhelper write access under Package settings → Manage Actions access. The workflow stops if the API reports a non-private package or a lookup error other than 404.
 
-The build checks the AMD64 container against Blackjack.html, then publishes Linux AMD64 and ARM64 under `ghcr.io/agrodan/blackjackhelper:sha-<full-commit-sha>`. Each successful run lists the exact multi-platform image digest in its summary. Use that digest for a repeatable rollout. A rebuild can change the digest even when the source commit is unchanged.
+The build checks the AMD64 container against Blackjack.html, then publishes Linux AMD64 and ARM64 under `ghcr.io/agrodan/blackjackhelper:sha-<full-commit-sha>`. After verifying the published image, the workflow also updates `ghcr.io/agrodan/blackjackhelper:latest` if the commit is still at the tip of main. It checks that both tags resolve to the same multi-platform index. Each successful run lists the exact multi-platform image digest in its summary. Use that digest for a repeatable rollout. A rebuild can change the digest even when the source commit is unchanged.
 
 ## Pull the private image into Kubernetes
 
