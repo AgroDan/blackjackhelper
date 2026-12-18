@@ -1,4 +1,4 @@
-name: Publish private GHCR image
+name: Publish GHCR image
 
 on:
   workflow_dispatch:
@@ -26,7 +26,6 @@ jobs:
     timeout-minutes: 20
     env:
       IMAGE: ghcr.io/agrodan/blackjackhelper
-      PACKAGE_API: ${{ github.api_url }}/${{ github.event.repository.owner.type == 'Organization' && 'orgs' || 'users' }}/AgroDan/packages/container/blackjackhelper
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
@@ -43,19 +42,6 @@ jobs:
           curl -fsS --retry 5 --retry-connrefused http://127.0.0.1:8080/ -o "$RUNNER_TEMP/page"
           cmp Blackjack.html "$RUNNER_TEMP/page"
           test "$(curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/server.go)" = 404
-
-      - name: Refuse to publish to a non-private package
-        shell: bash
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          set -euo pipefail
-          status=$(curl -sS -H "Authorization: Bearer $GH_TOKEN" -o "$RUNNER_TEMP/package.json" -w '%{http_code}' "$PACKAGE_API")
-          case "$status" in
-            200) jq -e '.visibility == "private"' "$RUNNER_TEMP/package.json" ;;
-            404) echo "No visible package yet. GHCR creates new packages as private." ;;
-            *) echo "::error::Package visibility check failed (HTTP $status)"; exit 1 ;;
-          esac
 
       - name: Publish Linux AMD64 and ARM64 images
         shell: bash

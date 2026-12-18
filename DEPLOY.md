@@ -24,25 +24,23 @@ docker run --rm --read-only --cap-drop ALL -p 127.0.0.1:8080:8080 blackjackhelpe
 
 The local command only publishes to this computer. The image runs as UID and GID 65532. It needs no writable volume or database. Preferences live in the browser and session scores reset on reload.
 
-## Publish privately with GitHub Actions
+## Publish with GitHub Actions
 
-After review, include the workflow, Dockerfile, .dockerignore, server.go and Blackjack.html in the push to main. Changes to those files trigger **Publish private GHCR image**. For an on-demand build, open Actions, select that workflow, choose Run workflow and select main. Other branches and pull requests do not publish.
+Changes to Blackjack.html, server.go, Dockerfile, .dockerignore or the publishing workflow on main trigger **Publish GHCR image**. For an on-demand build, select that workflow under Actions, choose Run workflow and select main.
 
-The workflow uses the repository GITHUB_TOKEN with contents read and packages write. No personal token or cluster credentials go in Actions. New GHCR packages default to private. If the package already exists, confirm its visibility is private and grant AgroDan/blackjackhelper write access under Package settings → Manage Actions access. The workflow stops if the API reports a non-private package or a lookup error other than 404.
+The package is public. Publishing still requires write access. The workflow uses the repository GITHUB_TOKEN with contents read and packages write. If GHCR denies a push, check that AgroDan/blackjackhelper has write access under Package settings → Manage Actions access.
 
 The build checks the AMD64 container against Blackjack.html, then publishes Linux AMD64 and ARM64 under `ghcr.io/agrodan/blackjackhelper:sha-<full-commit-sha>`. After verifying the published image, the workflow also updates `ghcr.io/agrodan/blackjackhelper:latest` if the commit is still at the tip of main. It checks that both tags resolve to the same multi-platform index. Each successful run lists the exact multi-platform image digest in its summary. Use that digest for a repeatable rollout. A rebuild can change the digest even when the source commit is unchanged.
 
-## Pull the private image into Kubernetes
+## Pull the public image
 
-1. Use an existing registry integration or create a Kubernetes image pull Secret named `ghcr-pull` in the target namespace. Use a GitHub account with read access to the package and a classic token limited to `read:packages`. Keep the token outside Git. See [GHCR authentication](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry) and [Kubernetes pull secrets](https://kubernetes.io/docs/tasks/configure-pod-container/pull-image-private-registry/).
-2. In your deployment copy of kubernetes.yaml, replace the web container's image with the exact `ghcr.io/agrodan/blackjackhelper@sha256:…` reference from the run summary. If using the Secret, add these lines under `spec.template.spec`, alongside `containers`.
+Docker and Kubernetes can pull this package anonymously. No image pull Secret is needed.
 
-   ```yaml
-   imagePullSecrets:
-     - name: ghcr-pull
-   ```
+```sh
+docker pull ghcr.io/agrodan/blackjackhelper:latest
+```
 
-3. Confirm the cluster context and namespace, then use the apply and rollout commands below. Publishing an image never updates your cluster automatically. To roll back, apply the previous digest.
+For Kubernetes, replace the web container image in kubernetes.yaml with the exact `ghcr.io/agrodan/blackjackhelper@sha256:…` reference from the run summary. Apply the manifest using the commands below. Publishing an image does not change a running deployment. To roll back, apply the previous digest.
 
 ## Local clusters and manual publishing
 
