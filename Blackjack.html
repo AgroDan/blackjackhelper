@@ -317,9 +317,27 @@ body:has(dialog:modal){overflow:hidden}
  #countQuiz button{font-size:13px;padding:5px}
  #countQuiz .signKey{font-size:20px}
 }
+.brand{display:flex;align-items:center;gap:12px}
+#deckBadge{white-space:nowrap;font:bold 13px system-ui;color:#f6cf86;background:#f6cf8610;border:1px solid #f6cf8640;border-radius:20px;padding:4px 10px}
+@media(max-width:540px),(max-height:500px) and (max-width:1000px){
+ .brand{flex-direction:column;gap:1px}
+ #deckBadge{font-size:12px;padding:0 6px;background:none;border:none}
+}
+#openRisk{background:none;border:0;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:3px;padding:4px}
+#openRisk:hover,#openRisk:focus-visible{color:#f6cf86}
+#riskDialog{width:min(410px,94vw);padding:16px}
+#riskDialog h2{font-size:23px}
+#riskDialog p{color:#c4dcd4;line-height:1.45;padding:0;margin:10px 0}
+#riskDialog button{padding:6px 10px;font-size:13px}
+#riskDialog label{display:flex;align-items:center;justify-content:space-between;gap:8px;font:14px system-ui;color:inherit;text-transform:none;letter-spacing:normal;margin:8px 0}
+#riskDialog input{min-width:0;width:40%;flex:none;font:16px system-ui;background:#081c1b;color:inherit;text-align:right;border:1px solid #ffffff45;border-radius:8px;padding:7px}
+#riskDialog input:invalid{border-color:#ffab95}
+#riskDialog output{display:block;text-align:center;background:#081c1b;padding:12px;border-radius:10px;color:#f6cf86;font-weight:600}
+#riskDialog .row{flex-wrap:wrap}
+@media(pointer:coarse){#riskDialog input{min-height:44px}}
 </style>
 <main>
-<header><h1><span>♠</span> Upcard</h1><nav><button id="grid">Basic Strategy</button><button id="audio">Sound on</button></nav></header>
+<header><div class="brand"><h1><span>♠</span> Upcard</h1><span id="deckBadge" title="Selected shoe size"></span></div><nav><button id="grid">Basic Strategy</button><button id="audio">Sound on</button></nav></header>
 <div id="notice" role="status"></div>
 <div class="money" role="group" aria-label="Session wagers">
  <div><label for="bet">Next bet ($)</label><input id="bet" type="number" inputmode="decimal" min="0.01" max="1000000" step="0.01" required value="10" aria-describedby="stakeNote"></div>
@@ -383,8 +401,18 @@ body:has(dialog:modal){overflow:hidden}
 </dialog>
 <div id="choices"></div>
 <div id="coach" class="row"><div aria-live="polite"><b id="result"></b><div id="reason"></div></div><button id="next" hidden>Next round →</button></div>
-<footer><span id="shoe"></span> · <span id="dealerRule"></span> · Double after split allowed · No surrender</footer>
+<footer><span id="shoe"></span> · <span id="dealerRule"></span> · Double after split allowed · No surrender · <button id="openRisk" aria-haspopup="dialog">Risk of ruin</button></footer>
 </main>
+<dialog id="riskDialog" aria-labelledby="riskTitle">
+ <div class="row"><h2 id="riskTitle">Risk of ruin</h2><button id="closeRisk" autofocus>Close</button></div>
+ <p>Estimate the chance of losing your entire bankroll over unlimited play. The starting values are hypothetical and independent of your game.</p>
+ <label>Starting bankroll ($)<input id="riskBank" type="number" min="0.01" step="0.01" required inputmode="decimal" value="1000"></label>
+ <label>Expected net ($ per 100 hands)<input id="riskNet" type="number" step="any" required value="10"></label>
+ <label>Standard deviation ($ per 100 hands)<input id="riskSD" type="number" min="0.01" step="any" required inputmode="decimal" value="150"></label>
+ <output id="riskResult" for="riskBank riskNet riskSD"></output>
+ <p id="riskNote"></p>
+ <p>This approximation assumes a consistent betting strategy, stable odds and no added funds. Use estimates from the same rules and bet spread.</p>
+</dialog>
 <dialog id="shoeDialog" aria-labelledby="shoeHeading" aria-describedby="resetWarning">
  <h2 id="shoeHeading">Shoe &amp; dealer rules</h2>
  <p class="row"><label for="shoeSize">Decks per shoe</label><select id="shoeSize"></select></p>
@@ -429,7 +457,7 @@ body:has(dialog:modal){overflow:hidden}
 <p>When the dealer shows an ace, you can insure for half your opening bet before the dealer checks for blackjack. Insurance pays 2 to 1 if the dealer has blackjack and loses otherwise. It settles separately from your hand and does not affect your strategy score.</p>
 <p>Insurance suggestions use the selected system’s current true count, including the dealer’s ace and excluding the hidden card’s value. The practice thresholds are +3 for Hi-Lo and +5 for full-deck Zen. At or above the threshold the hint suggests buying. You can turn off either suggestion above the table.</p>
 <p>Dealer blackjack wins immediately unless you also have blackjack, in which case the main bet pushes. Only an original two-card 21 is blackjack.</p>
-<p>Choose 1–10 decks (default 6). The dealer checks for blackjack. <span id="guideRule"></span> Change this in Shoe &amp; rules. New sessions default to hitting soft 17 on page load. Double on any first two cards, including after splits. No surrender. Split to four hands. Split aces get one card each. Blackjack pays 3 to 2. The cut card leaves 30 cards for a single deck and 52 otherwise. Finish the round before reshuffling. The strategy charts retain the six-deck rules at every shoe size. <a href="https://wizardofodds.com/games/blackjack/strategy/4-decks/" target="_blank" rel="noopener">Strategy reference</a></p></dialog>
+<p>Choose 1–10 decks (default 8). The dealer checks for blackjack. <span id="guideRule"></span> Change this in Shoe &amp; rules. New sessions default to hitting soft 17 on page load. Double on any first two cards, including after splits. No surrender. Split to four hands. Split aces get one card each. Blackjack pays 3 to 2. The cut card leaves 30 cards for a single deck and 52 otherwise. Finish the round before reshuffling. The strategy charts retain the six-deck rules at every shoe size. <a href="https://wizardofodds.com/games/blackjack/strategy/4-decks/" target="_blank" rel="noopener">Strategy reference</a></p></dialog>
 <script>
 const $=id=>document.getElementById(id), names={H:'Hit',S:'Stand',D:'Double',P:'Split'}, ranks=['','A',2,3,4,5,6,7,8,9,10,'J','Q','K'];
 const val=x=>x===1?11:Math.min(x,10);
@@ -462,7 +490,8 @@ function lesson(kind,n,d){
  return hit(n<=8?'You cannot bust on one draw, and you may need several cards to build a strong total.':'You can draw safely. Against this upcard, keep the option to take more than one card.');
 }
 let u,k,n,d,answer,why,locked=false,hits=0,count=0,streak=0,sound=true,ctx;
-let shoe=[],deckCount=6,hitSoft17=true;
+const defaultDeckCount=8;
+let shoe=[],deckCount=defaultDeckCount,hitSoft17=true;
 const dealerRuleText=hit=>'Dealer '+(hit?'hits':'stands on')+' soft 17';
 const deckLabel=size=>size+(size===1?' deck':' decks');
 // Reserve enough cards for up to four split hands plus the dealer.
@@ -537,7 +566,7 @@ function offerQuiz(){
  $('skipQuiz').hidden=false;$('checkCounts').textContent='Check counts';
  $('quizFeedback').textContent='';
  // Preserve the selected system and the finished hand until the quiz closes.
- for(const el of document.querySelectorAll('main > header, .money, .meter'))el.inert=true;
+ for(const el of document.querySelectorAll('main > header, .money, .meter, footer'))el.inert=true;
  quiz.show();
  if(!matchMedia('(pointer:coarse)').matches)$('guessRunning').focus({preventScroll:true});
  // Show the cards and form together when possible. On short screens, prioritize the cards.
@@ -547,7 +576,7 @@ function offerQuiz(){
 }
 function closeQuiz(){
  quiz.close();
- for(const el of document.querySelectorAll('main > header, .money, .meter'))el.inert=false;
+ for(const el of document.querySelectorAll('main > header, .money, .meter, footer'))el.inert=false;
  $('next').focus({preventScroll:true});
  $('next').scrollIntoView({block:'nearest'})
 }
@@ -766,6 +795,7 @@ function updateMoney(){
  $('stakeNote').textContent=phase==='ready'?'Choose your first bet, then deal.':'This round · '+money(roundBet)+' per hand, including splits · '+money(2*roundBet)+' doubled. Edits apply next round.'
 }
 function updateShoeLabel(){
+ $('deckBadge').textContent=deckLabel(deckCount);
  $('shoeSettings').textContent='Shoe & rules · '+(hitSoft17?'H17':'S17');
  $('dealerRule').textContent=$('guideRule').textContent=dealerRuleText(hitSoft17);
  $('shoe').textContent='Shoe '+shoeNumber+' · '+deckLabel(deckCount)+' · '+shoe.length+' cards left'
@@ -792,7 +822,7 @@ function startShoe(){
  if(shoeNumber>1)$('notice').textContent='Fresh shoe · '+deckLabel(deckCount)+' shuffled'
 }
 const sizeSelect=$('shoeSize'),softToggle=$('hitSoft17');
-for(let i=1;i<=10;i++)sizeSelect.add(new Option(deckLabel(i)+(i===6?' (default)':''),i));
+for(let i=1;i<=10;i++)sizeSelect.add(new Option(deckLabel(i)+(i===defaultDeckCount?' (default)':''),i));
 function rulesChanged(){
  return Number(sizeSelect.value)!==deckCount||softToggle.checked!==hitSoft17
 }
@@ -1166,7 +1196,25 @@ function showChart(){
  $('guide').showModal();document.querySelector('.current')?.scrollIntoView({block:'center'});
 }
 $('grid').onclick=showChart;$('close').onclick=()=>$('guide').close();
+// Infinite-horizon diffusion approximation. Mean and SD use the same block of 100 hands.
+function updateRisk(){
+ const bank=$('riskBank').valueAsNumber,mean=$('riskNet').valueAsNumber,sd=$('riskSD').valueAsNumber;
+ const result=$('riskResult'),note=$('riskNote');
+ note.textContent='';
+ if(!['riskBank','riskNet','riskSD'].every(id=>$(id).validity.valid)){
+  result.textContent='Enter a net amount and positive bankroll and standard deviation.';
+  return
+ }
+ const pct=mean<=0?100:100*Math.exp(-2*(bank/sd)*(mean/sd));
+ const display=mean<=0?'100%':pct<.01?'<0.01%':pct>99.99?'>99.99%':pct.toFixed(2)+'%';
+ result.textContent='Estimated risk of ruin · '+display;
+ if(mean<=0)note.textContent='With zero or negative expected profit, this model predicts eventual ruin over unlimited play.'
+}
+$('openRisk').onclick=()=>{updateRisk();$('riskDialog').showModal()};
+$('closeRisk').onclick=()=>$('riskDialog').close();
+$('riskDialog').oninput=updateRisk;
 document.addEventListener('keydown',e=>{
+ if($('riskDialog').open)return;
  if(quiz.open){
   if(e.key==='Escape'){e.preventDefault();closeQuiz()}
   return
