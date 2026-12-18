@@ -360,7 +360,7 @@ body:has(dialog[open]){overflow:hidden}
  <p id="quizPrompt"></p>
  <div class="answers">
   <div class="quizField"><label for="guessRunning">Running count</label><input id="guessRunning" inputmode="numeric" enterkeyhint="next" autocomplete="off" required autofocus pattern="[+\-]?[0-9]+" title="Enter a signed whole number"><button type="button" class="signKey" aria-label="Change sign of running count" data-field="guessRunning">±</button></div>
-  <div class="quizField"><label for="guessTrue">True count</label><input id="guessTrue" inputmode="decimal" enterkeyhint="done" autocomplete="off" required pattern="[+\-]?(?:[0-9]+(?:[.,][0-9]*)?|[.,][0-9]+)" title="Enter a signed number"><button type="button" class="signKey" aria-label="Change sign of true count" data-field="guessTrue">±</button></div>
+  <div class="quizField"><label for="guessTrue">True count</label><input id="guessTrue" inputmode="numeric" enterkeyhint="done" autocomplete="off" required pattern="[+\-]?[0-9]+" title="Enter a signed whole number"><button type="button" class="signKey" aria-label="Change sign of true count" data-field="guessTrue">±</button></div>
  </div>
  <div id="quizFeedback" role="status"></div>
  <div class="row"><button type="button" id="skipQuiz">Skip</button><button id="checkCounts">Check counts</button></div>
@@ -402,7 +402,7 @@ body:has(dialog[open]){overflow:hidden}
 <p>H Hit　 S Stand　 D Double　 P Split</p><p id="chartMode" hidden></p><p id="lookup" class="gold"></p></aside><table id="chart"></table>
 <p>Turning on strategy deviations adjusts scoring, explanations and this chart for the selected count. The 17 playing decisions in the Illustrious 18 use separate Hi-Lo and full-deck Zen indices. The higher-count action starts at the threshold, using the unrounded count. A star marks a change from basic strategy. Insurance has its own switch.</p>
 <p>If doubling is unavailable, stand on soft 18 or 19 and hit other doubling hands. At four hands, use the total instead of splitting. Read across to the dealer’s upcard. Use the pair rows first. A soft hand counts an ace as 11. Ten includes J, Q and K.</p>
-<p>The discard pile counts cards cleared when the next round begins. Cards still on the table are excluded. Use Hide counts to practice without the count display or card badges. Both counts keep updating. Enable Count quiz below Hide counts and choose how many completed rounds to wait between quizzes. Each split round counts once. The quiz grades the selected system after all cards are revealed. Running counts must be exact. True counts within 0.05 are accepted. Skipped quizzes do not affect either accuracy. Session results are separate for Hi-Lo and Zen. Turn off bet and insurance suggestions separately for unaided practice. Both counts track exposed cards throughout the shoe. Select Hi-Lo or Zen anytime to change the badges, last card, and key. Hover over a badge for that card’s effect on the true count.</p>
+<p>The discard pile counts cards cleared when the next round begins. Cards still on the table are excluded. Use Hide counts to practice without the count display or card badges. Both counts keep updating. Enable Count quiz below Hide counts and choose how many completed rounds to wait between quizzes. Each split round counts once. The quiz grades the selected system after all cards are revealed. Running counts must be exact. Round the true count down to the nearest whole number, including negative counts (−1.2 becomes −2). Skipped quizzes do not affect either accuracy. Session results are separate for Hi-Lo and Zen. Turn off bet and insurance suggestions separately for unaided practice. Both counts track exposed cards throughout the shoe. Select Hi-Lo or Zen anytime to change the badges, last card, and key. Hover over a badge for that card’s effect on the true count.</p>
 <p>Hi-Lo gives 2–6 +1, 7–9 zero, and tens, faces and aces −1. Original Zen gives 2, 3 and 7 +1, 4–6 +2, 8 and 9 zero, tens and faces −2, and aces −1.</p>
 <p>Both true counts divide the running count by decks left (cards remaining ÷ 52). The hidden card reduces the decks left immediately. Its value counts only when revealed.</p>
 <p>Hit takes another card. Stand keeps your total. Double doubles the wager and takes exactly one more card. Split starts two hands.</p>
@@ -509,9 +509,9 @@ function offerQuiz(){
  if(!quizDue||busy||phase!=='done'||document.querySelector('dialog[open]'))return;
  quizDue=false;
  if(!hideCounts.checked||!quizEnabled.checked)return;
- question={system:active.id,running:active.running,trueCount:active.running*52/remaining,graded:false};
+ question={system:active.id,running:active.running,trueCount:Math.floor(active.running*52/remaining),graded:false};
  $('quizTitle').textContent=active.name+' count quiz';
- $('quizPrompt').textContent='Include all cards just revealed. '+remaining+' cards remain ('+(remaining/52).toFixed(2)+' decks). Round the true count to one decimal or closer.';
+ $('quizPrompt').textContent='Include all cards just revealed. '+remaining+' cards remain ('+(remaining/52).toFixed(2)+' decks). Round the true count down to the nearest whole number (2.8 → 2, −1.2 → −2).';
  $('quizForm').reset();
  for(const button of quiz.querySelectorAll('.signKey'))button.disabled=false;
  $('guessRunning').readOnly=$('guessTrue').readOnly=false;
@@ -543,7 +543,7 @@ $('quizForm').onsubmit=e=>{
  question.graded=true;
  const stats=quizScores[question.system];
  const rc=Number($('guessRunning').value)===question.running;
- const tc=Math.abs(Number($('guessTrue').value.replace(',','.'))-question.trueCount)<=.05+1e-10;
+ const tc=Number($('guessTrue').value)===question.trueCount;
  stats.attempts++;stats.running+=Number(rc);stats.trueCount+=Number(tc);
  updateQuizStats();
  $('guessRunning').readOnly=$('guessTrue').readOnly=true;
@@ -556,7 +556,7 @@ $('quizForm').onsubmit=e=>{
   feedback.append(line)
  }
  result('Running',rc,signed(question.running));
- result('True',tc,fixed(question.trueCount));
+ result('True',tc,signed(question.trueCount));
  $('skipQuiz').hidden=true;$('checkCounts').textContent='Continue';$('checkCounts').focus()
 };
 const hideKey='upcard.hideCounts';
