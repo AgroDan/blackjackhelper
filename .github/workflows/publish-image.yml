@@ -1,0 +1,90 @@
+name: Publish private GHCR image
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - Blackjack.html
+      - server.go
+      - Dockerfile
+      - .dockerignore
+      - .github/workflows/publish-image.yml
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: blackjackhelper-ghcr
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository == 'AgroDan/blackjackhelper' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      IMAGE: ghcr.io/agrodan/blackjackhelper
+      PACKAGE_API: ${{ github.api_url }}/${{ github.event.repository.owner.type == 'Organization' && 'orgs' || 'users' }}/AgroDan/packages/container/blackjackhelper
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Build and test the web server
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker buildx create --driver docker-container --use
+          docker buildx build --platform linux/amd64 --load -t blackjack-smoke .
+          cid=$(docker run -d --read-only --cap-drop ALL -p 127.0.0.1:8080:8080 blackjack-smoke)
+          trap 'docker rm -f "$cid" >/dev/null' EXIT
+          curl -fsS --retry 5 --retry-connrefused http://127.0.0.1:8080/ -o "$RUNNER_TEMP/page"
+          cmp Blackjack.html "$RUNNER_TEMP/page"
+          test "$(curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/server.go)" = 404
+
+      - name: Refuse to publish to a non-private package
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          status=$(curl -sS -H "Authorization: Bearer $GH_TOKEN" -o "$RUNNER_TEMP/package.json" -w '%{http_code}' "$PACKAGE_API")
+          case "$status" in
+            200) jq -e '.visibility == "private"' "$RUNNER_TEMP/package.json" ;;
+            404) echo "No visible package yet. GHCR creates new packages as private." ;;
+            *) echo "::error::Package visibility check failed (HTTP $status)"; exit 1 ;;
+          esac
+
+      - name: Publish Linux AMD64 and ARM64 images
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          echo "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          trap 'docker logout ghcr.io >/dev/null' EXIT
+          tag="$IMAGE:sha-$GITHUB_SHA"
+          docker buildx build --platform linux/amd64,linux/arm64 \
+            --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            --metadata-file "$RUNNER_TEMP/build.json" --tag "$tag" --push .
+          digest=$(jq -er '."containerimage.digest"' "$RUNNER_TEMP/build.json")
+          docker buildx imagetools inspect "$IMAGE@$digest" --raw > "$RUNNER_TEMP/index.json"
+          jq -e '[.manifests[].platform | select(.os == "linux") | .architecture] |
+            (index("amd64") != null and index("arm64") != null)' "$RUNNER_TEMP/index.json"
+          docker buildx imagetools inspect "$tag" --raw > "$RUNNER_TEMP/tag.json"
+          cmp "$RUNNER_TEMP/index.json" "$RUNNER_TEMP/tag.json"
+          docker pull --platform linux/amd64 "$IMAGE@$digest"
+          test "$(docker image inspect --format '{{ index .Config.Labels "org.opencontainers.image.revision" }}' "$IMAGE@$digest")" = "$GITHUB_SHA"
+          cid=$(docker run -d --read-only --cap-drop ALL -p 127.0.0.1:8080:8080 "$IMAGE@$digest")
+          trap 'docker rm -f "$cid" >/dev/null; docker logout ghcr.io >/dev/null' EXIT
+          curl -fsS --retry 5 --retry-connrefused http://127.0.0.1:8080/ -o "$RUNNER_TEMP/published"
+          cmp Blackjack.html "$RUNNER_TEMP/published"
+          {
+            echo "### Blackjack Helper"
+            printf 'Tag: `%s`\n' "$tag"
+            echo
+            printf 'Kubernetes image: `%s`\n' "$IMAGE@$digest"
+          } >> "$GITHUB_STEP_SUMMARY"

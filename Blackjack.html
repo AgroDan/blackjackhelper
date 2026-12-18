@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Upcard · Blackjack trainer</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#fff9e9;background:#081c1b;font:16px system-ui,sans-serif}main{max-width:850px;margin:auto;padding:0 18px 18px}header,nav,.row,section,footer{display:flex;align-items:center;justify-content:space-between;gap:9px}header{padding:18px 0}h1,h2{margin:0;font: bold 29px Georgia}h1 span,.gold,a{color:#f6cf86}button{cursor:pointer;color:inherit;border:1px solid #ffffff38;background:#143331;border-radius:12px;font:bold 15px system-ui;padding:11px 15px;transition:.16s}button:hover:enabled,button:focus-visible{border-color:#ffda90;transform:translateY(-2px)}button:active:enabled{transform:scale(.96)}button:disabled{opacity:.43;cursor:default}
@@ -35,40 +35,382 @@ dialog{background:#102d29;color:inherit;border:1px solid #45675e;border-radius:1
 @keyframes cover{0%{opacity:1}50%,100%{opacity:0}}
 @media(max-width:550px){#source{right:4%;top:12px}}
 .felt{position:relative}
-.meter{position:absolute;left:14px;top:15px;width:148px;padding:14px;background:#062a26eb;border:1px solid #e7d9a83b;border-radius:15px;text-align:center}
-.meter small{letter-spacing:1px}.meter strong{font-size:26px;font-variant-numeric:tabular-nums}
-.meter>div+div{border-top:1px solid #ffffff24;padding-top:9px;margin-top:9px}
-.meter span{font-size:13px}.meter .key{font-size:12px;color:#c4dcd4;line-height:1.65}
+.meter{position:absolute;left:10px;top:8px;width:160px;padding:8px;background:#062a26eb;border:1px solid #e7d9a83b;border-radius:15px;text-align:center;display:grid;gap:6px}
+.meter button{display:grid;grid-template-columns:1fr 1fr;padding:5px 2px;gap:2px;font-size:14px;line-height:1.2}
+.meter button[aria-pressed=true]{background:#24483d;border-color:#f6cf86;color:#f6cf86}
+.meter b{grid-column:1/-1}
+.meter small{font-size:10px;letter-spacing:.5px}
+.meter strong{font-size:18px}
+.meter .key,.meter #effect{font-size:12px;color:#c4dcd4;line-height:1.4}
+#lastCard{font-size:14px;font-weight:bold}
+#decks{display:block;color:#f6cf86}
+@media(min-width:760px){article{min-height:308px}}
 .chip{position:absolute;bottom:4%;left:50%;transform:translateX(-50%);font:bold 12px/1.4 system-ui;color:#fff;background:#465763;border-radius:10px;padding:1px 6px;box-shadow:0 1px 4px #0003}
 .chip.plus{background:#076647}.chip.minus{background:#a43141}
 .fresh{animation:glow 1s ease-out}
 @keyframes glow{from{box-shadow:0 0 0 4px #f6cf86,0 0 20px #f6cf86}to{box-shadow:0 0 0 0 transparent}}
 .fan .card:has(.chip:hover){z-index:6}
-@media(min-width:1150px){.meter{left:-162px;top:0}}
-@media(min-width:760px) and (max-width:1149px){article{padding-left:175px;padding-right:12px}.fan .card+.card{margin-left:min(4px,calc((min(65vw,550px) - var(--w)*var(--n))/(var(--n) - 1)))}}
-@media(max-width:759px){.meter{position:static;width:100%;display:flex;align-items:center;justify-content:space-around;padding:7px 2px;border-radius:0 0 16px 16px}.meter>div+div{border:0;padding:0;margin:0}.meter strong{font-size:20px}.meter .key{display:none}.meter small{font-size:9px}.meter span{font-size:11px}article{border-radius:0}}
+@media(min-width:1180px){.meter{left:-172px;top:0}}
+@media(min-width:760px) and (max-width:1179px){article{padding-left:175px;padding-right:12px}.fan .card+.card{margin-left:min(4px,calc((min(65vw,550px) - var(--w)*var(--n))/(var(--n) - 1)))}}
+@media(max-width:759px){.meter{position:static;width:100%;grid-template-columns:1fr 1fr;border-radius:0 0 16px 16px}.meter .key{grid-column:1/-1}#decks{display:inline;margin-left:8px}.meter .change{grid-column:1/-1;display:flex;gap:10px;justify-content:center}article{border-radius:0}}
+.money{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:8px;align-items:center;text-align:center;padding:10px 6px;border:1px solid #ffffff24;border-radius:16px;margin-bottom:9px}
+.money strong{font-size:clamp(15px,3vw,22px);overflow-wrap:anywhere}
+.money small,.money label{letter-spacing:1px;margin-bottom:4px}
+#bet{width:100%;max-width:135px;background:#143331;color:#f6cf86;border:1px solid #f6cf8680;border-radius:8px;padding:5px;font:bold 16px system-ui;text-align:center}
+#bet:invalid{border-color:#ffab95}
+#stakeNote{grid-column:1/-1;font-size:13px;color:#bbd5ca}
+.suggestion{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;border-top:1px solid #ffffff24;padding-top:8px;font-size:14px}
+.suggestion button,#spread button{padding:7px 11px;font-size:14px}
+#useBet,#saveSpread{background:#f6cf86;color:#122722}
+#basis{color:#bbd5ca;font-size:13px}
+#spread{width:min(450px,96vw)}
+#spread form{padding:18px}
+#spread p{padding:0;color:#bbd5ca;line-height:1.5}
+#spread input{width:100%;min-width:0;padding:6px;background:#081c1b;color:#fff9e9;border:1px solid #ffffff42;border-radius:7px;font:16px system-ui}
+#spread #unit{max-width:140px}
+#tiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;align-items:center;margin:15px 0;font-size:13px;text-align:center}
+#spread .row{flex-wrap:wrap}
+#spread #spreadError{color:#ffab95}
+@media(max-width:600px){#basis{flex-basis:100%;order:3}}
+#choices[hidden]{display:none}
+#insurance{margin:14px 0;padding:14px;text-align:center;background:#143331;border:1px solid #f6cf86;border-radius:14px}
+#insurance p{margin:6px 0 12px;font-size:14px}
+#insurance button{margin:3px}
+#buyInsurance{background:#f6cf86;color:#122722}
+.suggestion[hidden]{display:none}
+.money .hints{grid-column:1/-1;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px 15px;font-size:13px;color:#bbd5ca}
+.hints label{display:flex;align-items:center;gap:5px;cursor:pointer;font:inherit;letter-spacing:normal;text-transform:none;margin:0}
+.hints input{accent-color:#f6cf86;margin:0;width:16px;height:16px}
+#insuranceHint{color:#f6cf86;font-weight:600}
+#openIndices,#indexGuide button{font-size:13px;padding:6px 10px}
+#openIndices{color:#f6cf86}
+#indexGuide aside{padding-bottom:4px}
+#indexGuide button[aria-pressed=true]{background:#f6cf86;color:#122722}
+#indexGuide nav{justify-content:flex-start;margin:9px 0}
+#indexGuide table{border-spacing:0;font-weight:500;font-size:14px;font-variant-numeric:tabular-nums}
+#indexGuide th,#indexGuide td{width:auto;padding:6px 3px;color:inherit;border-radius:0}
+#indexGuide tr:nth-child(odd){background:#ffffff08}
+#indexGuide thead th{background:#23463f;color:#cce3db}
+#indexGuide td:nth-child(3){color:#f6cf86;font-weight:700}
+#indexGuide .different{background:#84ebba;color:#112521;font-weight:700}
+#indexGuide p{line-height:1.4}
+#indexGuide>p{padding:0 12px}
+@media(max-width:480px){#indexGuide table{font-size:12px}#indexGuide th,#indexGuide td{padding:6px 2px}}
+@media(max-height:480px){#indexGuide aside{position:static}}
+#shoeSettings{padding:6px 10px;color:#f6cf86;font-size:13px}
+#shoeDialog{width:min(440px,95vw);padding:18px}
+#shoeDialog p{padding:0;font-size:15px;line-height:1.45}
+#shoeDialog .row{flex-wrap:wrap}
+#shoeSize{padding:7px 12px;font:16px system-ui;background:#081c1b;color:#fff9e9;border:1px solid #ffffff55;border-radius:8px}
+#resetWarning{color:#ffcfb8;border-left:3px solid #ffab95;padding-left:12px!important}
+#resetSession{background:#f6cf86;color:#122722}
+article.ready{display:grid;align-content:center;justify-items:center;gap:12px}
+article.ready .cards:empty{display:none}
+#firstDeal{color:#122722;background:#f6cf86;font-size:18px}
+#discards{display:flex;align-items:center;justify-content:center;gap:12px;border-top:1px solid #ffffff25;padding:10px 0 4px}
+#discards strong{font-size:21px;line-height:1.35}
+#discardStack{position:relative;width:36px;height:50px;border:1px dashed #ffffff45;border-radius:5px;transform:rotate(-5deg)}
+#discardStack:not(:empty){border-color:transparent}
+#discardStack .back{position:absolute;inset:0;border-radius:4px;border-width:2px;outline-offset:-4px;box-shadow:0 1px 1px #001714aa}
+@media(min-width:760px){article{min-height:376px}}
+@media(max-width:759px){
+ #discards{grid-column:1;grid-row:2/4;border-top:0;border-right:1px solid #ffffff25}
+ .meter .change,.meter .key{grid-column:2}
+ .meter .change{flex-wrap:wrap;gap:2px 8px;align-self:end}
+ .meter .key{align-self:start}
+}
+#wagerDetails:not([hidden]){grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+#toggleWagers{display:flex;align-items:center;justify-content:center;gap:5px;width:100px;min-height:36px;padding:6px;font-size:13px;color:#f6cf86}
+#toggleWagers[aria-expanded=false] svg{transform:rotate(180deg)}
+@media(max-width:540px){
+ #toggleWagers{width:36px}
+ #toggleWagers span{display:none}
+ .money{column-gap:4px}
+ .money small,.money label[for=bet]{letter-spacing:0;font-size:10px}
+}
+#countVisibility{grid-column:1/-1;display:flex;justify-content:center;align-items:center;gap:7px;cursor:pointer;font:600 13px system-ui;letter-spacing:0;text-transform:none;color:#fff9e9;padding:4px}
+#hideCounts{accent-color:#f6cf86;width:16px;height:16px;margin:0}
+.countsHidden .meter button span,.countsHidden .meter .change,.countsHidden #legend,
+.countsHidden .chip,.countsHidden #refCount,.countsHidden .countDetail{display:none}
+.countsHidden .meter button{padding:10px 2px}
+@media(min-width:760px) and (max-width:1179px){article{min-height:410px}}
+@media(max-width:759px){
+ .countsHidden #discards{grid-row:2/4}
+ .countsHidden .meter .key{grid-row:2;align-self:end}
+ .countsHidden #countVisibility{grid-column:2;grid-row:3;align-self:start}
+}
+#quizControls{display:none}
+.countsHidden #quizControls{display:grid;grid-column:1/-1;gap:7px;border-top:1px solid #ffffff25;padding-top:8px;color:#d3e3dd;font-size:13px}
+#quizControls label{display:flex;justify-content:center;align-items:center;gap:5px;color:inherit;font:inherit;letter-spacing:normal;text-transform:none}
+#quizEnabled{accent-color:#f6cf86;width:16px;height:16px;margin:0}
+#quizControls input[type=number],#countQuiz input{border:1px solid #ffffff55;color:#fff9e9;background:#081c1b;padding:5px;border-radius:7px;font:16px system-ui;text-align:center}
+#quizEvery{width:56px}
+#quizControls input:disabled{opacity:.55}
+#quizStats{font-size:12px;line-height:1.5;font-variant-numeric:tabular-nums}
+#quizStats span{display:block;font-size:12px}
+#countQuiz{width:min(430px,94vw);padding:18px}
+#countQuiz p{padding:0;line-height:1.5;font-size:14px}
+#countQuiz .answers{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#countQuiz input{box-sizing:border-box;width:100%;margin-top:6px;padding:10px}
+#countQuiz .row{margin-top:16px;flex-wrap:wrap}
+#checkCounts{background:#f6cf86;color:#122722}
+#quizFeedback{line-height:1.6;font-size:14px}
+#quizFeedback:not(:empty){margin-top:14px}
+@media(max-width:759px){
+ .countsHidden #quizControls{grid-template-columns:1fr 1fr;align-items:center}
+ #quizStats{grid-column:1/-1;display:flex;justify-content:center;flex-wrap:wrap;gap:3px 12px}
+}
+button,input,select,label{touch-action:manipulation}
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+dialog{overscroll-behavior:contain}
+body:has(dialog[open]){overflow:hidden}
+.signKey{display:none}
+@media(pointer:coarse),(max-width:759px){
+ button,select,#bet,#spread input,#quizEvery,#countVisibility,#quizControls label,.hints label{min-height:44px}
+ button:hover:enabled{transform:none}
+ #toggleWagers{min-width:44px}
+ .hints input,#hideCounts,#quizEnabled{width:20px;height:20px;flex-shrink:0}
+ #countQuiz{padding:14px}
+ #countQuiz .answers{gap:8px}
+ .quizField{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:4px;align-items:end}
+ .quizField label{min-width:0;grid-column:1/-1;letter-spacing:.5px;font-size:11px}
+ #countQuiz input{min-width:0;margin:0;padding:8px 2px;height:46px}
+ .signKey{display:block;height:46px;padding:0;font-size:21px;color:#f6cf86}
+ .signKey:disabled{display:none}
+ .quizField:has(.signKey:disabled) input{grid-column:1/-1}
+ #checkCounts{flex:1}
+ #countQuiz .row{margin-top:10px}
+ #countQuiz p{margin:9px 0}
+}
+@media(max-width:759px){
+ main{display:flex;flex-direction:column;padding:0 8px 12px}
+ header{padding:6px 0;gap:4px}
+ header nav{gap:5px}
+ header button{padding:6px 8px}
+ h1{font-size:clamp(18px,5.5vw,25px);white-space:nowrap}
+ .money{padding:6px 4px;margin-bottom:5px}
+ .money .hints{display:grid;grid-template-columns:1fr 1fr;gap:3px 8px;text-align:left}
+ #openIndices{grid-column:2;grid-row:1}
+ .hints label:first-of-type{grid-column:1/-1;justify-content:center}
+ .suggestion{gap:5px}
+ .suggestion>span:first-child{flex-basis:100%}
+ #bet{padding:5px 1px}
+ section{padding:6px 0;gap:3px}
+ section small{font-size:10px;letter-spacing:.3px}
+ section div:last-child{flex:1.6}
+ section strong{font-size:18px}
+ .felt{display:contents}
+ article{padding:9px 0;border-radius:0 0 14px 14px}
+ .fan{--w:clamp(54px,min(18vw,9svh),80px)}
+ .fan .card i{font-size:max(13px,calc(var(--w)*.21))}
+ .cards{margin:6px 0}
+ #dealer{margin-bottom:10px}
+ #hand .pile{padding:3px}
+ #hand .pile:not(:only-child){width:calc(50% - 4px)}
+ #hand .pile:not(:only-child) .fan{--w:clamp(46px,14vw,58px)}
+ #hand .pile:not(:only-child) .card+.card{margin-left:min(3px,calc((42vw - var(--w)*var(--n))/(var(--n) - 1)))}
+ .chip{font-size:11px;padding:1px 4px}
+ #choices{gap:5px;margin:7px 0}
+ #choices button{font-size:clamp(14px,4vw,17px);padding:10px 0;min-height:48px}
+ kbd{display:none}
+ #insurance{margin:6px 0;padding:10px 5px}
+ #insurance p{margin:5px 0}
+ #coach{min-height:0;padding:9px 11px;line-height:1.32;gap:6px}
+ #coach b{font-size:16px}
+ #reason{font-size:14px}
+ #coach:has(#next:not([hidden])){flex-direction:column-reverse;align-items:stretch}
+ #next{width:100%}
+ .meter{order:1;border-radius:14px;margin-top:7px;padding:6px;gap:4px}
+ footer{order:2;margin:9px 0}
+ #quizEvery{padding:4px 1px!important;width:44px}
+ #quizControls label{gap:3px;font-size:12px}
+ #quizStats{font-size:12px}
+ #tiers input{font-size:16px}
+ #guide aside,#indexGuide aside{padding:7px}
+ #guide td,#guide th{height:25px}
+ dialog{max-height:92dvh}
+}
+@media(max-width:360px){
+ header button{font-size:12px;padding:5px}
+ .money small,.money label[for=bet]{font-size:9px}
+ section small{font-size:9px}
+ #insurance button{padding:6px;font-size:12px}
+ #countQuiz{padding:12px}
+ #countQuiz .answers{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-height:500px){
+ dialog aside{position:static}
+ #countQuiz h2{font-size:19px}
+ #countQuiz p{font-size:13px;margin:4px 0}
+ #countQuiz{padding:10px}
+}
+@media(max-width:759px),(max-height:500px) and (max-width:1000px){
+ #toggleWagers{min-height:44px}
+ .fan .card:has(.chip) i:last-child{display:none}
+ .countsHidden .fan .card:has(.chip) i:last-child{display:block}
+ .meter #decks{display:block;margin:0}
+ .meter .change{flex-wrap:wrap}
+}
+@media(min-width:560px) and (max-width:1000px) and (max-height:500px){
+ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);grid-template-areas:"title money" "stats actions" "table coach" "table counts" "foot foot";gap:5px 8px;align-items:start;padding:3px 7px;max-width:none}
+ main:has(#wagerDetails:not([hidden])){grid-template-areas:"title stats" "money money" "table actions" "table coach" "table counts" "foot foot"}
+ header{grid-area:title;gap:4px;padding:0;align-self:center}
+ header nav{gap:4px}
+ h1{font-size:clamp(16px,2.8vw,22px);white-space:nowrap}
+ header button{padding:4px;font-size:clamp(11px,1.8vw,14px)}
+ .money{grid-area:money;align-self:center;gap:4px;padding:3px;margin:0}
+ #toggleWagers{width:44px}
+ #toggleWagers span,kbd{display:none}
+ .money small,.money label[for=bet]{font-size:9px;letter-spacing:0;margin:0}
+ .money strong{font-size:15px}
+ #bet{padding:3px;min-height:36px}
+ #notice:not(:empty){grid-column:1/-1;grid-row:1;position:relative;align-self:end;margin:0;padding:2px;font-size:11px}
+ main:has(#notice:not(:empty)) header,main:has(#notice:not(:empty)) .money{margin-bottom:34px}
+ section{grid-area:stats;padding:4px 0;gap:2px;align-self:stretch}
+ section small{letter-spacing:0;font-size:9px}
+ section div:last-child{flex:1.6}
+ section strong{font-size:17px}
+ .felt{display:contents}
+ article{grid-area:table;min-height:0;padding:6px 0;border-radius:0 0 12px 12px}
+ .cards,#dealer{margin:4px 0}
+ #source{width:30px;top:9px}
+ .fan{--w:clamp(50px,14svh,65px)}
+ .fan .card+.card{margin-left:min(3px,calc((39vw - var(--w)*var(--n))/(var(--n) - 1)))}
+ #hand .pile{padding:2px}
+ #hand .pile:not(:only-child){width:calc(50% - 4px)}
+ #hand .pile:not(:only-child) .fan{--w:46px}
+ #hand .pile:not(:only-child) .card+.card{margin-left:min(3px,calc((19vw - var(--w)*var(--n))/(var(--n) - 1)))}
+ .tag{font-size:11px;margin-top:2px}
+ #summary:not(:empty){font-size:12px;padding:3px}
+ #choices,#insurance{grid-area:actions;margin:0;gap:4px}
+ #choices button{font-size:clamp(13px,2vw,16px);min-height:46px;padding:6px 0}
+ #insurance{padding:5px}
+ #insurance button{font-size:12px;padding:5px}
+ #coach{grid-area:coach;flex-flow:column-reverse;align-items:stretch;padding:7px;min-height:0;gap:4px;line-height:1.25}
+ #coach b{font-size:14px}
+ #reason{font-size:13px}
+ #next{padding:6px}
+ .meter{grid-area:counts;position:static;width:auto;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:5px;margin:0}
+ .meter .key,.meter .change{grid-column:2;justify-content:center;font-size:11px}
+ #discards{grid-column:1;grid-row:2/4;border-top:0;padding:4px}
+ #countVisibility{grid-column:1/-1}
+ footer{grid-area:foot}
+}
+#softRule{display:flex;align-items:center;gap:10px;min-height:46px;padding:8px 10px;background:#1b4039;border-radius:10px;color:#fff9e9;text-transform:none;letter-spacing:0;font:600 15px system-ui;cursor:pointer}
+#hitSoft17{width:20px;height:20px;accent-color:#f6cf86;flex-shrink:0;margin:0}
 </style>
 <main>
 <header><h1><span>♠</span> Upcard</h1><nav><button id="grid">Basic Strategy</button><button id="audio">Sound on</button></nav></header>
-<div id="notice" role="status"></div><section><div><small>Net units</small><strong id="net">0</strong></div><div><small>Score</small><strong class="gold" id="score">0</strong></div><div><small>Streak</small><strong id="run">0</strong></div><div><small>Accuracy</small><strong id="rate">—</strong></div></section>
+<div id="notice" role="status"></div>
+<div class="money" role="group" aria-label="Session wagers">
+ <div><label for="bet">Next bet ($)</label><input id="bet" type="number" inputmode="decimal" min="0.01" max="1000000" step="0.01" required value="10" aria-describedby="stakeNote"></div>
+ <div><small>Total bet</small><strong id="wagered"></strong></div>
+ <div><small>Net won/lost</small><strong id="net"></strong></div>
+ <button id="toggleWagers" aria-expanded="true" aria-controls="wagerDetails" aria-label="Minimize betting panel">
+  <span>Minimize</span><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 10l5-5 5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+ </button>
+ <div id="wagerDetails">
+ <div class="hints" role="group" aria-label="Practice settings">
+  <button id="shoeSettings" aria-haspopup="dialog">Shoe &amp; rules</button>
+  <label><input type="checkbox" id="deviations">Strategy deviations</label>
+  <button id="openIndices" aria-haspopup="dialog">Deviation chart</button>
+  <label><input type="checkbox" id="betHints" checked>Bet suggestions</label>
+  <label><input type="checkbox" id="insuranceHints" checked>Insurance suggestions</label>
+ </div>
+ <div class="suggestion" id="betSuggestion">
+  <span>Suggested next bet <b class="gold" id="suggested"></b></span>
+  <span id="basis"></span>
+  <button id="useBet">Use bet</button><button id="editSpread">Edit spread</button>
+ </div>
+ <div id="stakeNote"></div>
+ </div>
+</div>
+<section><div><small>Score</small><strong class="gold" id="score">0</strong></div><div><small>Streak</small><strong id="run">0</strong></div><div><small>Strategy accuracy</small><strong id="rate">—</strong></div></section>
 <div class="felt">
-<article><div id="source" class="back" aria-hidden="true"></div><label id="dealerTitle">Dealer</label><div id="dealer" class="cards"></div><label id="total"></label><div id="hand" class="cards"></div><div id="summary" role="status"></div></article>
-<div class="meter" aria-label="Hi-Lo counting">
-<div><small>Running count</small><strong id="rc">0</strong></div>
-<div><small>True count</small><strong id="tc" class="gold">0.00</strong></div>
-<div><small id="lastCard">Hi-Lo</small><span id="effect">New shoe</span></div>
-<div class="key">2–6　+1<br>7–9　0<br>10–A　−1<br><span id="decks">6.00 decks left</span></div>
+<article><div id="source" class="back" aria-hidden="true"></div><label id="dealerTitle">Dealer</label><div id="dealer" class="cards"></div><label id="total"></label><div id="hand" class="cards"></div><button id="firstDeal" hidden>Deal first hand</button><div id="summary" role="status"></div></article>
+<div class="meter" role="group" aria-label="Select card counting system">
+<button id="hilo" aria-pressed="true"><b>Hi-Lo</b><span><small>Running</small><strong id="rc">0</strong></span><span><small>True</small><strong id="tc">0.00</strong></span></button>
+<button id="zen" aria-pressed="false"><b>Zen</b><span><small>Running</small><strong id="zrc">0</strong></span><span><small>True</small><strong id="ztc">0.00</strong></span></button>
+<div class="change"><div id="lastCard"></div><div id="effect"></div></div>
+<div class="key"><span id="legend"></span> <span id="decks"></span></div>
+<div id="discards" title="Cards cleared from the table in this shoe">
+ <div id="discardStack" aria-hidden="true"></div>
+ <div><small>Discarded</small><strong id="discardCount">0</strong>cards</div>
+</div>
+<label id="countVisibility"><input id="hideCounts" type="checkbox">Hide counts</label>
+<div id="quizControls">
+ <label><input type="checkbox" id="quizEnabled">Count quiz</label>
+ <label>Every <input type="number" id="quizEvery" min="1" max="999" step="1" required value="1" inputmode="numeric" aria-label="Rounds between count quizzes"> <span id="roundUnit">round</span></label>
+ <div id="quizStats"><b id="quizLabel" class="gold"></b><span id="runningRate"></span><span id="trueRate"></span></div>
+</div>
 </div></div>
+<div id="insurance" hidden role="group" aria-labelledby="insuranceQuestion">
+ <b id="insuranceQuestion">Dealer shows an ace. Buy insurance?</b>
+ <p id="insuranceTerms"></p>
+ <p id="insuranceHint" role="status" hidden></p>
+ <button id="buyInsurance"></button><button id="declineInsurance">No insurance</button>
+</div>
 <div id="choices"></div>
 <div id="coach" class="row"><div aria-live="polite"><b id="result"></b><div id="reason"></div></div><button id="next" hidden>Next round →</button></div>
-<footer><span id="shoe"></span> · 6 decks · Dealer stands on soft 17 · Double after split allowed · No surrender</footer>
+<footer><span id="shoe"></span> · <span id="dealerRule"></span> · Double after split allowed · No surrender</footer>
 </main>
-<dialog id="guide" aria-label="Basic strategy"><aside><div class="row"><h2>Basic Strategy</h2><button id="close">Close ×</button></div>
-<p>H Hit　 S Stand　 D Double　 P Split</p><p id="lookup" class="gold"></p></aside><table id="chart"></table>
-<p>If doubling is unavailable, hit except on soft 18, where you stand. At four hands, use the total instead of splitting. Read across to the dealer’s upcard. Use the pair rows first. A soft hand counts an ace as 11. Ten includes J, Q and K.</p>
-<p>Hi-Lo adds 1 for 2–6, counts 7–9 as zero and subtracts 1 for tens, face cards and aces. True count divides the running count by decks left in the shoe. Hover over a badge for the change. The hidden card affects decks left but only counts when revealed.</p>
+<dialog id="countQuiz" aria-labelledby="quizTitle" aria-describedby="quizPrompt">
+<form id="quizForm">
+ <h2 id="quizTitle">Count quiz</h2>
+ <p id="quizPrompt"></p>
+ <div class="answers">
+  <div class="quizField"><label for="guessRunning">Running count</label><input id="guessRunning" inputmode="numeric" enterkeyhint="next" autocomplete="off" required autofocus pattern="[+\-]?[0-9]+" title="Enter a signed whole number"><button type="button" class="signKey" aria-label="Change sign of running count" data-field="guessRunning">±</button></div>
+  <div class="quizField"><label for="guessTrue">True count</label><input id="guessTrue" inputmode="decimal" enterkeyhint="done" autocomplete="off" required pattern="[+\-]?(?:[0-9]+(?:[.,][0-9]*)?|[.,][0-9]+)" title="Enter a signed number"><button type="button" class="signKey" aria-label="Change sign of true count" data-field="guessTrue">±</button></div>
+ </div>
+ <div id="quizFeedback" role="status"></div>
+ <div class="row"><button type="button" id="skipQuiz">Skip</button><button id="checkCounts">Check counts</button></div>
+</form>
+</dialog>
+<dialog id="shoeDialog" aria-labelledby="shoeHeading" aria-describedby="resetWarning">
+ <h2 id="shoeHeading">Shoe &amp; dealer rules</h2>
+ <p class="row"><label for="shoeSize">Decks per shoe</label><select id="shoeSize"></select></p>
+ <label id="softRule"><input type="checkbox" id="hitSoft17" checked>Dealer hits soft 17</label>
+ <p>Soft 17 counts an ace as 11, like A + 6. Uncheck to stand on soft 17. The dealer always stands on hard 17.</p>
+ <p id="resetWarning"><b>Changing either setting resets your session.</b> You’ll lose the current hand, total bet, net winnings or losses, score, streak, strategy and quiz accuracy, and both card counts. This cannot be undone.</p>
+ <p id="shoePreview" role="status"></p>
+ <p>Your next bet, spread and practice settings stay the same. No bet is placed until you deal.</p>
+ <div class="row"><button id="cancelShoe" autofocus>Cancel</button><button id="resetSession" disabled>Reset session</button></div>
+</dialog>
+<dialog id="spread" aria-labelledby="spreadTitle"><form id="spreadForm">
+<h2 id="spreadTitle">Bet spread</h2>
+<p>Set the dollar value of one unit. Each row starts at the true count shown for your selected system. Below the first threshold, use the base row.</p>
+<div class="row"><label for="unit">Unit ($)</label><input id="unit" type="number" required min="0.01" max="1000000" step="0.01" inputmode="decimal"></div>
+<div id="tiers"></div>
+<p>These practice settings only change the suggestion. Use bet copies it once to Next bet. A fresh shoe starts at a true count of zero.</p>
+<p role="alert" id="spreadError"></p>
+<div class="row"><button type="button" id="defaults">Defaults</button><button type="button" id="cancelSpread">Cancel</button><button id="saveSpread">Save spread</button></div>
+</form></dialog>
+<dialog id="indexGuide" aria-labelledby="indexHeading">
+<aside>
+ <div class="row"><h2 id="indexHeading">Deviation chart</h2><button id="exitIndices">Close ×</button></div>
+ <nav aria-label="Counting system"><button id="refHilo">Hi-Lo</button><button id="refZen">Zen</button><b class="gold" id="refCount"></b></nav>
+ <p><span id="indexRule"></span> Compare your true count (TC) with each threshold. At equality, use the right column. Green marks the departure from basic strategy.</p>
+</aside>
+<table aria-label="Illustrious 18 true count thresholds">
+ <thead><tr><th>Hand</th><th>Dealer</th><th>TC</th><th>Below</th><th>At or above</th></tr></thead>
+ <tbody id="indexRows"></tbody>
+</table>
+<p>Use hard totals unless a pair takes priority. Two 5s play as 10. Hit if you cannot double. Keep two tens if you cannot split. Dealer 10 includes face cards.</p>
+<p>Insurance is a separate decision against an ace. Switching systems here also changes the table. Viewing this chart leaves your scoring and hint settings unchanged.</p>
+</dialog>
+<dialog id="guide" aria-labelledby="chartTitle"><aside><div class="row"><h2 id="chartTitle">Basic Strategy</h2><button id="close">Close ×</button></div>
+<p>H Hit　 S Stand　 D Double　 P Split</p><p id="chartMode" hidden></p><p id="lookup" class="gold"></p></aside><table id="chart"></table>
+<p>Turning on strategy deviations adjusts scoring, explanations and this chart for the selected count. The 17 playing decisions in the Illustrious 18 use separate Hi-Lo and full-deck Zen indices. The higher-count action starts at the threshold, using the unrounded count. A star marks a change from basic strategy. Insurance has its own switch.</p>
+<p>If doubling is unavailable, stand on soft 18 or 19 and hit other doubling hands. At four hands, use the total instead of splitting. Read across to the dealer’s upcard. Use the pair rows first. A soft hand counts an ace as 11. Ten includes J, Q and K.</p>
+<p>The discard pile counts cards cleared when the next round begins. Cards still on the table are excluded. Use Hide counts to practice without the count display or card badges. Both counts keep updating. Enable Count quiz below Hide counts and choose how many completed rounds to wait between quizzes. Each split round counts once. The quiz grades the selected system after all cards are revealed. Running counts must be exact. True counts within 0.05 are accepted. Skipped quizzes do not affect either accuracy. Session results are separate for Hi-Lo and Zen. Turn off bet and insurance suggestions separately for unaided practice. Both counts track exposed cards throughout the shoe. Select Hi-Lo or Zen anytime to change the badges, last card, and key. Hover over a badge for that card’s effect on the true count.</p>
+<p>Hi-Lo gives 2–6 +1, 7–9 zero, and tens, faces and aces −1. Original Zen gives 2, 3 and 7 +1, 4–6 +2, 8 and 9 zero, tens and faces −2, and aces −1.</p>
+<p>Both true counts divide the running count by decks left (cards remaining ÷ 52). The hidden card reduces the decks left immediately. Its value counts only when revealed.</p>
 <p>Hit takes another card. Stand keeps your total. Double doubles the wager and takes exactly one more card. Split starts two hands.</p>
-<p>Six decks, dealer stands on soft 17 and checks for blackjack. Double on any first two cards, including after splits. No surrender. Split to four hands. Split aces get one card each. Blackjack pays 3 to 2. The cut card leaves 52 cards. <a href="https://wizardofodds.com/games/blackjack/strategy/4-decks/" target="_blank" rel="noopener">Strategy reference</a></p></dialog>
+<p>Total bet includes every wager this session, even pushes, insurance, splits and doubles. Net won/lost counts settled bets only. Amounts round to the nearest cent, with half cents rounded up. Reloading starts a new session.</p>
+<p>When the dealer shows an ace, you can insure for half your opening bet before the dealer checks for blackjack. Insurance pays 2 to 1 if the dealer has blackjack and loses otherwise. It settles separately from your hand and does not affect your strategy score.</p>
+<p>Insurance suggestions use the selected system’s current true count, including the dealer’s ace and excluding the hidden card’s value. The practice thresholds are +3 for Hi-Lo and +5 for full-deck Zen. At or above the threshold the hint suggests buying. You can turn off either suggestion above the table.</p>
+<p>Dealer blackjack wins immediately unless you also have blackjack, in which case the main bet pushes. Only an original two-card 21 is blackjack.</p>
+<p>Choose 1–10 decks (default 6). The dealer checks for blackjack. <span id="guideRule"></span> Change this in Shoe &amp; rules. New sessions default to hitting soft 17 on page load. Double on any first two cards, including after splits. No surrender. Split to four hands. Split aces get one card each. Blackjack pays 3 to 2. The cut card leaves 30 cards for a single deck and 52 otherwise. Finish the round before reshuffling. The strategy charts retain the six-deck rules at every shoe size. <a href="https://wizardofodds.com/games/blackjack/strategy/4-decks/" target="_blank" rel="noopener">Strategy reference</a></p></dialog>
 <script>
 const $=id=>document.getElementById(id), names={H:'Hit',S:'Stand',D:'Double',P:'Split'}, ranks=['','A',2,3,4,5,6,7,8,9,10,'J','Q','K'];
 const val=x=>x===1?11:Math.min(x,10);
@@ -85,6 +427,7 @@ function lesson(kind,n,d){
  return hit(n>=6?'The dealer is too strong to play two weak starting cards. Your total needs improvement.':'Keep these low cards together. You can draw safely without starting two weak hands.');
  }
  if(kind==='Soft'){
+ if(hitSoft17&&((n===18&&d===2)||(n===19&&d===6)))return double('With the dealer hitting soft 17, double soft '+n+' against '+d+'. Stand if doubling is unavailable.');
  if(n>=19)return stand('Soft '+n+' is already strong. Drawing can force the ace down to 1 and leave a weaker total.');
  if(n===18&&(d===2||d===7||d===8))return stand('Keep 18 against 2, 7 or 8. It is strong enough to stand, and doubling would limit you to one card.');
  if(d<=6&&d>=(n>=17?3:n>=15?4:5))return double('Your ace protects you from busting on the draw. The dealer is vulnerable enough to justify doubling.');
@@ -95,13 +438,18 @@ function lesson(kind,n,d){
  if(d<=(6)&&d>=(n===12?4:2))return stand('The dealer must draw below 17 and risks busting. Let the dealer take that risk instead of hitting '+n+'.');
  return hit(n===12&&d<=3?'A 2 or 3 is not weak enough to stand on 12. Only a ten-value card busts you.':'The dealer has a strong upcard. Standing on '+n+' wins only if the dealer busts, so taking the risk is worthwhile.');
  }
+ if(hitSoft17&&n===11&&d===11)return double('With the dealer hitting soft 17 and blackjack ruled out, double your 11 against the ace.');
  if(n===11&&d<=10||n===10&&d<=9||n===9&&d>=3&&d<=6)return double('A ten-value card makes '+(n+10)+'. With this upcard, the advantage on one draw is large enough to double.');
  return hit(n<=8?'You cannot bust on one draw, and you may need several cards to build a strong total.':'You can draw safely. Against this upcard, keep the option to take more than one card.');
 }
 let u,k,n,d,answer,why,locked=false,hits=0,count=0,streak=0,sound=true,ctx;
-let shoe=[];
+let shoe=[],deckCount=6,hitSoft17=true;
+const dealerRuleText=hit=>'Dealer '+(hit?'hits':'stands on')+' soft 17';
+const deckLabel=size=>size+(size===1?' deck':' decks');
+// Reserve enough cards for up to four split hands plus the dealer.
+const reserve=size=>size===1?30:52;
 function shuffle(){
- shoe=Array.from({length:312},(_,i)=>({rank:i%13+1,suit:Math.floor(i/13)%4}));
+ shoe=Array.from({length:52*deckCount},(_,i)=>({rank:i%13+1,suit:Math.floor(i/13)%4}));
  for(let i=shoe.length-1;i>0;i--){
   const j=Math.floor(Math.random()*(i+1));
   [shoe[i],shoe[j]]=[shoe[j],shoe[i]];
@@ -109,46 +457,179 @@ function shuffle(){
 }
 function card({rank:r,suit:s}){let suit='♠♥♦♣'[s],i='<i>'+ranks[r]+'<br>'+suit+'</i>';return '<div class="card '+(s===1||s===2?'red':'')+'" aria-label="'+ranks[r]+suit+'">'+i+suit+i+'</div>'}
 let hands,index,dealer,phase,net=0,cut=false,shoeNumber=0;
-let running=0,remaining=312,seen=new Map();
-const weight=r=>r===1||r>=10?-1:r<=6?1:0;
+const systems=[
+ {id:'hilo',name:'Hi-Lo',insuranceIndex:3,rc:'rc',tc:'tc',weights:[0,-1,1,1,1,1,1,0,0,0,-1,-1,-1,-1],legend:'2–6 +1 · 7–9 0 · 10–A −1'},
+ {id:'zen',name:'Zen',insuranceIndex:5,rc:'zrc',tc:'ztc',weights:[0,-1,1,1,2,2,2,1,0,0,-2,-2,-2,-2],legend:'2,3,7 +1 · 4–6 +2 · 8,9 0 · 10–K −2 · A −1'}
+];
+let active=systems[0],remaining=deckCount*52,lastExposed;
+const seen=new Map();
 const fixed=x=>(x>=.005?'+':'')+(Math.abs(x)<.005?0:x).toFixed(2);
-function updateMeter(){
- $('rc').textContent=signed(running);
- $('tc').textContent=fixed(running*52/remaining);
- $('decks').textContent=(remaining/52).toFixed(2)+' decks left'
+const hideCounts=$('hideCounts');
+const quiz=$('countQuiz'),quizEnabled=$('quizEnabled'),quizEvery=$('quizEvery');
+let interval=1,roundsSinceQuiz=0,quizDue=false,question=null;
+const quizScores={};
+function resetQuizzes(){
+ for(const sys of systems)quizScores[sys.id]={attempts:0,running:0,trueCount:0};
+ roundsSinceQuiz=0;quizDue=false;question=null;
+ updateQuizStats()
 }
+function updateQuizStats(){
+ const stats=quizScores[active.id];
+ const rate=n=>stats.attempts?Math.round(n*100/stats.attempts)+'% ('+n+'/'+stats.attempts+')':'—';
+ $('quizLabel').textContent=active.name+' accuracy';
+ $('runningRate').textContent='Running '+rate(stats.running);
+ $('trueRate').textContent='True '+rate(stats.trueCount)
+}
+try{
+ quizEnabled.checked=localStorage.getItem('upcard.countQuiz')==='on';
+ const saved=Number(localStorage.getItem('upcard.quizEvery'));
+ if(Number.isInteger(saved)&&saved>=1&&saved<=999)interval=saved
+}catch{}
+function displayInterval(){
+ quizEvery.value=interval;
+ $('roundUnit').textContent=interval===1?'round':'rounds'
+}
+displayInterval();quizEvery.disabled=!quizEnabled.checked;
+resetQuizzes();
+function restartInterval(){
+ roundsSinceQuiz=0;quizDue=false;
+ quizEvery.disabled=!quizEnabled.checked;
+ try{
+  localStorage.setItem('upcard.countQuiz',quizEnabled.checked?'on':'off');
+  localStorage.setItem('upcard.quizEvery',String(interval))
+ }catch{}
+}
+quizEnabled.onchange=restartInterval;
+quizEvery.onchange=()=>{
+ if(quizEvery.validity.valid){interval=quizEvery.valueAsNumber;restartInterval()}
+ displayInterval()
+};
+quizEvery.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();quizEvery.blur()}};
+function offerQuiz(){
+ if(!quizDue||busy||phase!=='done'||document.querySelector('dialog[open]'))return;
+ quizDue=false;
+ if(!hideCounts.checked||!quizEnabled.checked)return;
+ question={system:active.id,running:active.running,trueCount:active.running*52/remaining,graded:false};
+ $('quizTitle').textContent=active.name+' count quiz';
+ $('quizPrompt').textContent='Include all cards just revealed. '+remaining+' cards remain ('+(remaining/52).toFixed(2)+' decks). Round the true count to one decimal or closer.';
+ $('quizForm').reset();
+ for(const button of quiz.querySelectorAll('.signKey'))button.disabled=false;
+ $('guessRunning').readOnly=$('guessTrue').readOnly=false;
+ $('skipQuiz').hidden=false;$('checkCounts').textContent='Check counts';
+ $('quizFeedback').textContent='';
+ quiz.showModal()
+}
+for(const dialog of document.querySelectorAll('dialog:not(#countQuiz)'))dialog.addEventListener('close',offerQuiz);
+for(const button of quiz.querySelectorAll('.signKey')){
+ button.onclick=()=>{
+  const field=$(button.dataset.field);
+  if(field.readOnly)return;
+  field.value=field.value.startsWith('-')?field.value.slice(1):'-'+field.value.replace(/^\+/,'');
+  field.focus();
+  field.setSelectionRange(field.value.length,field.value.length)
+ }
+}
+$('guessRunning').onkeydown=e=>{
+ if(e.key==='Enter'&&!e.isComposing){
+  e.preventDefault();
+  if(e.target.reportValidity())$('guessTrue').focus()
+ }
+};
+$('skipQuiz').onclick=()=>quiz.close();
+$('quizForm').onsubmit=e=>{
+ e.preventDefault();
+ if(!quiz.open||!question)return;
+ if(question.graded){quiz.close();return}
+ question.graded=true;
+ const stats=quizScores[question.system];
+ const rc=Number($('guessRunning').value)===question.running;
+ const tc=Math.abs(Number($('guessTrue').value.replace(',','.'))-question.trueCount)<=.05+1e-10;
+ stats.attempts++;stats.running+=Number(rc);stats.trueCount+=Number(tc);
+ updateQuizStats();
+ $('guessRunning').readOnly=$('guessTrue').readOnly=true;
+ for(const button of quiz.querySelectorAll('.signKey'))button.disabled=true;
+ const feedback=$('quizFeedback');
+ function result(label,correct,value){
+  const line=document.createElement('div');
+  line.style.color=correct?'#84ebba':'#ffab95';
+  line.textContent=label+' · '+(correct?'Correct':'Incorrect')+' · '+value;
+  feedback.append(line)
+ }
+ result('Running',rc,signed(question.running));
+ result('True',tc,fixed(question.trueCount));
+ $('skipQuiz').hidden=true;$('checkCounts').textContent='Continue';$('checkCounts').focus()
+};
+const hideKey='upcard.hideCounts';
+try{hideCounts.checked=localStorage.getItem(hideKey)==='on'}catch{}
+document.body.classList.toggle('countsHidden',hideCounts.checked);
+hideCounts.onchange=()=>{
+ restartInterval();
+ document.body.classList.toggle('countsHidden',hideCounts.checked);
+ try{localStorage.setItem(hideKey,hideCounts.checked?'on':'off')}catch{}
+ updateSuggestion();updateInsuranceHint();refreshStrategy()
+};
+function countLabel(tc){
+ return active.name+(hideCounts.checked?'':' TC '+fixed(tc))
+}
+function updateMeter(){
+ for(const sys of systems){
+  $(sys.rc).textContent=signed(sys.running);
+  $(sys.tc).textContent=fixed(sys.running*52/remaining);
+  $(sys.id).setAttribute('aria-pressed',String(sys===active))
+ }
+ $('legend').textContent=active.legend;
+ $('decks').textContent=(remaining/52).toFixed(2)+' decks left';
+ const c=lastExposed;
+ $('lastCard').textContent=active.name+(c?' · '+ranks[c.rank]+'♠♥♦♣'[c.suit]+' '+signed(active.weights[c.rank]):'');
+ $('effect').textContent=c?'True Δ '+seen.get(c)[active.id]:'New shoe';
+ updateSuggestion();
+ updateInsuranceHint();refreshStrategy()
+}
+function paintBadge(c,el,fresh){
+ let badge=el.querySelector('.chip');
+ if(!badge){
+  badge=document.createElement('span');
+  el.insertBefore(badge,el.lastElementChild)
+ }
+ const v=active.weights[c.rank];
+ badge.className='chip '+(v>0?'plus':v<0?'minus':'')+(fresh?' fresh':'');
+ badge.textContent=signed(v);
+ badge.title=active.name+' · Running count '+signed(v)+' · True count change '+seen.get(c)[active.id]
+}
+function selectSystem(sys){
+ active=sys;
+ updateQuizStats();updateMeter();
+ for(const [c,{el,hidden}] of positions)if(!hidden&&seen.has(c))paintBadge(c,el,false)
+}
+for(const sys of systems)$(sys.id).onclick=()=>selectSystem(sys);
 function recordCard(c,hidden,el){
- const before=running*52/remaining;
+ const previous=remaining;
  remaining=Math.min(remaining,c.left);
  const fresh=!hidden&&!seen.has(c);
  if(fresh){
-  const change=weight(c.rank);
-  running+=change;
-  const delta=fixed(running*52/remaining-before);
-  seen.set(c,delta);
-  $('lastCard').textContent=ranks[c.rank]+'♠♥♦♣'[c.suit]+' · '+signed(change);
-  $('effect').textContent='True Δ '+delta;
-  if($('rc').animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
-   for(const id of ['rc','tc'])$(id).animate([{transform:'scale(1.13)',color:'#ffdf91'},{transform:'scale(1)'}],{duration:240})
+  const changes={};
+  for(const sys of systems){
+   const before=sys.running*52/previous;
+   sys.running+=sys.weights[c.rank];
+   changes[sys.id]=fixed(sys.running*52/remaining-before)
+  }
+  seen.set(c,changes);
+  lastExposed=c;
+  if($(active.rc).animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+   for(const id of [active.rc,active.tc])$(id).animate([{transform:'scale(1.13)',color:'#ffdf91'},{transform:'scale(1)'}],{duration:240})
   }
  }
  updateMeter();
- if(!hidden&&el){
-  const badge=document.createElement('span'),v=weight(c.rank);
-  badge.className='chip '+(v>0?'plus':v<0?'minus':'')+(fresh?' fresh':'');
-  badge.textContent=signed(v);
-  badge.title='Running count '+signed(v)+' · True count change '+seen.get(c);
-  el.insertBefore(badge,el.lastElementChild)
- }
+ if(!hidden&&el)paintBadge(c,el,fresh)
 }
 function draw(){
  const c=shoe.pop();
  c.left=shoe.length;
- if(shoe.length===52){
+ if(shoe.length===reserve(deckCount)){
   cut=true;
   $('notice').textContent='Cut card reached · Finish this round. The next round starts with a freshly shuffled shoe.';
  }
- $('shoe').textContent='Shoe '+shoeNumber+' · '+shoe.length+' cards left';
+ updateShoeLabel();
  return c
 }
 function value(cards){
@@ -157,22 +638,229 @@ function value(cards){
  const soft=ace&&sum<=11;
  return {sum:sum+(soft?10:0),soft}
 }
-function makeHand(...cards){return {cards,stake:1}}
-function deal(){
- if(busy||(phase&&phase!=='done'))return;
- $('notice').textContent='';
- if(cut||!shoe.length){
-  shuffle();cut=false;shoeNumber++;
-  seen.clear();running=0;remaining=312;updateMeter();
-  $('lastCard').textContent='Hi-Lo';$('effect').textContent='New shoe';
-  if(shoeNumber>1)$('notice').textContent='Fresh shoe · Six decks shuffled';
+// All wagers and results are integer cents.
+const bet=$('bet'),usd=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'});
+const money=cents=>usd.format(cents/100);
+const resultMoney=cents=>(cents>0?'+':'')+money(cents);
+let roundBet,totalBet=0,insuranceNet=0;
+// Practice tiers use the same two decimal places as the visible true counts.
+const defaultSpread={unit:1000,hilo:[1,2,3,4],zen:[2,4,6,8],units:[1,2,4,6,8]};
+const panelKey='upcard.wagersMinimized';
+function setWagerPanel(minimized){
+ const toggle=$('toggleWagers'),label=minimized?'Expand':'Minimize';
+ $('wagerDetails').hidden=minimized;
+ toggle.setAttribute('aria-expanded',String(!minimized));
+ toggle.title=label+' betting panel';
+ toggle.setAttribute('aria-label',toggle.title);
+ toggle.querySelector('span').textContent=label
+}
+$('toggleWagers').onclick=()=>{
+ const minimized=!$('wagerDetails').hidden;
+ setWagerPanel(minimized);
+ try{localStorage.setItem(panelKey,String(minimized))}catch{}
+};
+let savedPanel=null;
+try{savedPanel=localStorage.getItem(panelKey)}catch{}
+setWagerPanel(savedPanel===null?matchMedia('(max-width:759px), (max-height:500px) and (max-width:1000px)').matches:savedPanel==='true')
+const spreadKey='upcard.betSpread.v1';
+let spread=defaultSpread,suggestedCents;
+function spreadError(plan){
+ if(!Number.isSafeInteger(plan.unit)||plan.unit<1)return 'Enter a positive unit in cents.';
+ for(const sys of systems){
+  const limits=plan[sys.id];
+  if(!Array.isArray(limits)||limits.length!==4||limits.some((v,i)=>!Number.isFinite(v)||(i&&v<=limits[i-1])))return sys.name+' thresholds must increase down the column.'
  }
+ if(!Array.isArray(plan.units)||plan.units.length!==5||plan.units.some((v,i)=>!Number.isSafeInteger(v)||v<1||(i&&v<plan.units[i-1])))return 'Use positive whole units that stay level or increase.';
+ if(plan.units[4]*plan.unit>100000000)return 'Keep every bet at or below $1,000,000.';
+ return ''
+}
+try{
+ const saved=JSON.parse(localStorage.getItem(spreadKey));
+ if(saved&&!spreadError(saved))spread=saved
+}catch{} // Some browsers restrict storage for local files.
+function updateSuggestion(){
+ const tc=cut?0:Number($(active.tc).textContent);
+ const tier=spread[active.id].filter(limit=>tc>=limit).length;
+ const units=spread.units[tier];
+ suggestedCents=spread.unit*units;
+ $('suggested').textContent=money(suggestedCents);
+ $('basis').textContent=countLabel(tc)+(cut?' · New shoe':'')+' · '+units+' × '+money(spread.unit)
+}
+$('useBet').onclick=()=>{bet.value=(suggestedCents/100).toFixed(2)};
+function fillSpread(plan){
+ $('unit').value=(plan.unit/100).toFixed(2);
+ $('spreadError').textContent='';
+ const grid=$('tiers');
+ grid.innerHTML='<b>Hi-Lo ≥</b><b>Zen ≥</b><b>Units</b><span style="grid-column:span 2">Base</span>';
+ function field(id,label,value,units=false){
+  const input=document.createElement('input');
+  input.id=id;input.type='number';input.required=true;input.step=units?'1':'0.01';
+  if(units)input.min='1';
+  input.setAttribute('aria-label',label);input.value=value;grid.append(input)
+ }
+ plan.units.forEach((v,i)=>{
+  if(i)for(const sys of systems)field(sys.id+i,sys.name+' threshold '+i,plan[sys.id][i-1]);
+  field('units'+i,i?'Units at tier '+i:'Base units',v,true)
+ })
+}
+$('editSpread').onclick=()=>{fillSpread(spread);$('spread').showModal()};
+$('defaults').onclick=()=>fillSpread(defaultSpread);
+$('cancelSpread').onclick=()=>$('spread').close();
+$('spreadForm').onsubmit=e=>{
+ e.preventDefault();
+ const plan={unit:Math.round($('unit').valueAsNumber*100),units:[0,1,2,3,4].map(i=>$('units'+i).valueAsNumber)};
+ for(const sys of systems)plan[sys.id]=[1,2,3,4].map(i=>$(sys.id+i).valueAsNumber);
+ const error=spreadError(plan);
+ if(error){$('spreadError').textContent=error;return}
+ spread=plan;
+ try{localStorage.setItem(spreadKey,JSON.stringify(plan))}catch{}
+ updateSuggestion();$('spread').close()
+};
+function commitBet(){
+ totalBet+=roundBet;
+ return roundBet
+}
+function makeHand(...cards){return {cards,stake:commitBet()}}
+bet.onkeydown=e=>{
+ if(e.key==='Enter'){
+  e.preventDefault();
+  if(bet.reportValidity())bet.blur()
+ }
+};
+function updateMoney(){
+ $('wagered').textContent=money(totalBet);
+ $('net').textContent=resultMoney(net);
+ $('net').style.color=net>0?'#84ebba':net<0?'#ffab95':'';
+ $('stakeNote').textContent=phase==='ready'?'Choose your first bet, then deal.':'This round · '+money(roundBet)+' per hand, including splits · '+money(2*roundBet)+' doubled. Edits apply next round.'
+}
+function updateShoeLabel(){
+ $('shoeSettings').textContent='Shoe & rules · '+(hitSoft17?'H17':'S17');
+ $('dealerRule').textContent=$('guideRule').textContent=dealerRuleText(hitSoft17);
+ $('shoe').textContent='Shoe '+shoeNumber+' · '+deckLabel(deckCount)+' · '+shoe.length+' cards left'
+}
+function updateDiscards(){
+ // Called only with a clear table, before the new opening cards are drawn.
+ const discarded=deckCount*52-shoe.length;
+ $('discardCount').textContent=discarded;
+ const stack=$('discardStack');
+ stack.replaceChildren();
+ const layers=discarded?1+Math.ceil(5*discarded/(deckCount*52)):0;
+ for(let i=0;i<layers;i++){
+  const cardBack=document.createElement('div');
+  cardBack.className='back';
+  cardBack.style.transform='translate('+i+'px,'+(-1.5*i)+'px)';
+  stack.append(cardBack)
+ }
+}
+function startShoe(){
+ shuffle();cut=false;shoeNumber++;
+ seen.clear();lastExposed=null;remaining=shoe.length;
+ for(const sys of systems)sys.running=0;
+ updateShoeLabel();updateDiscards();updateMeter();
+ if(shoeNumber>1)$('notice').textContent='Fresh shoe · '+deckLabel(deckCount)+' shuffled'
+}
+const sizeSelect=$('shoeSize'),softToggle=$('hitSoft17');
+for(let i=1;i<=10;i++)sizeSelect.add(new Option(deckLabel(i)+(i===6?' (default)':''),i));
+function rulesChanged(){
+ return Number(sizeSelect.value)!==deckCount||softToggle.checked!==hitSoft17
+}
+function previewRules(){
+ const size=Number(sizeSelect.value);
+ $('resetSession').disabled=!rulesChanged();
+ $('shoePreview').textContent=rulesChanged()
+  ?deckLabel(size)+' · '+dealerRuleText(softToggle.checked)+'. Shoe 1 starts with '+size*52+' cards. The cut card leaves '+reserve(size)+' cards.'
+  :'Choose a different shoe size or dealer rule to start a new session.'
+}
+sizeSelect.onchange=softToggle.onchange=previewRules;
+$('shoeSettings').onclick=()=>{
+ sizeSelect.value=deckCount;softToggle.checked=hitSoft17;
+ previewRules();$('shoeDialog').showModal()
+};
+$('cancelShoe').onclick=()=>$('shoeDialog').close();
+$('resetSession').onclick=()=>{
+ const size=Number(sizeSelect.value);
+ if(!Number.isInteger(size)||size<1||size>10||!rulesChanged()||busy||phase==='dealer')return;
+ hitSoft17=softToggle.checked;
+ $('shoeDialog').close();
+ resetQuizzes();
+ deckCount=size;shoeNumber=0;phase='ready';locked=true;
+ net=totalBet=roundBet=insuranceNet=count=hits=streak=index=0;
+ hands=[];dealer=[];answer=why=k='';u=n=d=0;positions.clear();
+ $('score').textContent=$('run').textContent='0';$('rate').textContent='—';
+ for(const id of ['notice','dealer','hand','summary','total','reason'])$(id).textContent='';
+ $('insurance').hidden=$('choices').hidden=$('next').hidden=true;
+ $('dealerTitle').textContent='Shoe 1 · '+deckLabel(size)+' · '+size*52+' cards';
+ $('firstDeal').closest('article').classList.add('ready');
+ $('firstDeal').hidden=false;
+ $('result').style.color='';$('result').textContent='Session reset. Ready to deal.';
+ startShoe();updateMoney();$('firstDeal').focus()
+};
+$('firstDeal').onclick=deal;
+function deal(){
+ if(quiz.open||quizDue||busy||(phase&&phase!=='done'&&phase!=='ready'))return;
+ if(!bet.reportValidity())return;
+ roundBet=Math.round(bet.valueAsNumber*100);
+ insuranceNet=0;
+ $('notice').textContent='';
+ if(cut||!shoe.length)startShoe();
+ else updateDiscards();
+ $('firstDeal').hidden=true;
+ $('firstDeal').closest('article').classList.remove('ready');
  hands=[makeHand(draw())];dealer=[draw()];hands[0].cards.push(draw());dealer.push(draw());
  index=0;d=val(dealer[0].rank);u=dealer[0].rank;
- $('result').style.color='';$('result').textContent='What’s your move?';
- $('reason').textContent='Each correct decision earns 10 points. Each round starts with one practice unit.';
+ $('result').style.color='';
+ if(u===1){
+  phase='insurance';locked=true;answer='';
+  const price=insurancePrice();
+  $('buyInsurance').textContent='Buy for '+money(price);
+  $('insuranceTerms').textContent='Dealer blackjack wins you '+money(2*price)+' on insurance. Otherwise you lose '+money(price)+'.';
+  $('result').textContent='Insurance is optional';
+  $('reason').textContent='This side bet is separate from your hand and does not affect your score.';
+  render();return
+ }
+ checkNaturals()
+}
+function updateInsuranceHint(){
+ const hint=$('insuranceHint');
+ hint.hidden=phase!=='insurance'||busy||!$('insuranceHints').checked;
+ if(hint.hidden){hint.textContent='';return}
+ // Use the live shoe even when the next wager will start a fresh shoe.
+ const tc=active.running*52/remaining,limit=active.insuranceIndex;
+ const shown=tc<limit&&Number(fixed(tc))===limit?'below +'+limit:fixed(tc);
+ const decision=tc>=limit?'Buy insurance':'Decline insurance';
+ hint.textContent=decision+' · '+active.name+(hideCounts.checked?'':' TC '+shown+' · Buy at +'+limit+' or higher')
+}
+for(const id of ['betHints','insuranceHints','deviations']){
+ const control=$(id),key='upcard.'+id;
+ try{
+  const saved=localStorage.getItem(key);
+  if(saved!==null)control.checked=saved==='on'
+ }catch{}
+ control.onchange=()=>{
+  try{localStorage.setItem(key,control.checked?'on':'off')}catch{}
+  $('betSuggestion').hidden=!$('betHints').checked;
+  updateInsuranceHint();refreshStrategy()
+ }
+}
+$('betSuggestion').hidden=!$('betHints').checked;
+function insurancePrice(){return Math.round(roundBet/2)}
+function decideInsurance(buy){
+ if(busy||phase!=='insurance')return;
+ if(buy){
+  const price=insurancePrice();
+  totalBet+=price;
+  insuranceNet=value(dealer).sum===21?2*price:-price;
+  net+=insuranceNet
+ }
+ checkNaturals()
+}
+$('buyInsurance').onclick=()=>decideInsurance(true);
+$('declineInsurance').onclick=()=>decideInsurance(false);
+function checkNaturals(){
+ $('result').textContent='What’s your move?';
+ $('reason').textContent='Each correct decision earns 10 points. Blackjack pays 3 to 2.';
  if(value(dealer).sum===21||value(hands[0].cards).sum===21){
-  $('result').textContent='Blackjack · No decision needed';$('reason').textContent='Your strategy score and streak stay the same.';
+  $('result').textContent=value(dealer).sum===21?(value(hands[0].cards).sum===21?'Both have blackjack · Main bet pushes':'Dealer blackjack · Main bet loses'):'Blackjack · You win';$('reason').textContent='Your strategy score and streak stay the same.';
   settle();return
  }
  turn()
@@ -182,7 +870,7 @@ function face(cards){
  const t=value(cards);
  return t.sum>21?'Bust · '+t.sum:(t.soft&&t.sum<21?'Soft ':'')+t.sum
 }
-function spread(cards,back=false){
+function cardFan(cards,back=false){
  const size=cards.length+Number(back);
  return '<div class="fan" style="--n:'+size+'">'+cards.map(card).join('')+(back?'<div class="card back"></div>':'')+'</div>'
 }
@@ -236,23 +924,105 @@ function animateTable(){
  }
  if(jobs.length){
   busy=true;
-  Promise.allSettled(jobs).then(()=>{busy=false})
+  Promise.allSettled(jobs).then(()=>{busy=false;setInsuranceEnabled(true)})
  }
 }
+function setInsuranceEnabled(enabled){
+ $('shoeSettings').disabled=!enabled||phase==='dealer';
+ $('buyInsurance').disabled=$('declineInsurance').disabled=!enabled;
+ updateInsuranceHint();
+ if(enabled)offerQuiz()
+}
 function render(){
- const live=phase==='play',done=phase==='done';
+ const offering=phase==='insurance',live=phase==='play'||offering,done=phase==='done';
+ $('insurance').hidden=!offering;
+ $('choices').hidden=offering;
  $('dealerTitle').textContent=live?'Dealer':'Dealer · '+face(dealer);
- $('dealer').innerHTML=live?spread(dealer.slice(0,1),true):spread(dealer);
+ $('dealer').innerHTML=live?cardFan(dealer.slice(0,1),true):cardFan(dealer);
  $('total').textContent=live?(hands.length>1?'Play hand '+(index+1)+' of '+hands.length:'Your hand')+' · '+face(hands[index].cards):done?'Round complete':'Dealer plays';
- $('hand').innerHTML=hands.map((h,i)=>'<div class="pile '+(live&&i===index&&hands.length>1?'active':'')+'">'+spread(h.cards)+
- (hands.length>1||!live?'<div class="tag">'+(hands.length>1?'#'+(i+1)+' · ':'')+face(h.cards)+(h.stake===2?' ×2':'')+(done?' · '+h.outcome:'')+'</div>':'')+'</div>').join('');
- $('summary').textContent=done?hands.map(h=>h.delta).reduce((x,y)=>x+y,0)===0?'Round even':'Round total '+signed(hands.reduce((x,h)=>x+h.delta,0))+' units':live&&hands.length>1?'Highlighted hand plays next':'';
+ $('hand').innerHTML=hands.map((h,i)=>'<div class="pile '+(live&&i===index&&hands.length>1?'active':'')+'">'+cardFan(h.cards)+
+ (hands.length>1||!live?'<div class="tag">'+(hands.length>1?'#'+(i+1)+' · ':'')+face(h.cards)+' · '+money(h.stake)+(done?' · '+h.outcome:'')+'</div>':'')+'</div>').join('');
+ const summary=[];
+ if(insuranceNet)summary.push('Insurance '+resultMoney(insuranceNet));
+ if(done)summary.push('Round net '+resultMoney(hands.reduce((sum,h)=>sum+h.delta,insuranceNet)));
+ else if(live&&hands.length>1)summary.push('Highlighted hand plays next');
+ $('summary').textContent=summary.join(' · ');
  $('next').hidden=!done;
- $('net').textContent=signed(net);
+ updateMoney();
  for(const btn of $('choices').children){
-  btn.disabled=!live||(btn.id==='D'&&hands[index].cards.length!==2)||(btn.id==='P'&&k!=='Pair');
+  btn.disabled=offering||!live||(btn.id==='D'&&hands[index].cards.length!==2)||(btn.id==='P'&&k!=='Pair');
  }
  animateTable()
+ setInsuranceEnabled(!busy)
+}
+// Six-deck practice indices, no surrender. Hi-Lo (Wizard of Odds) and full-deck Zen
+// (Blackjack Forum, Zen Count Illustrious 18, post 6). Insurance is separate.
+// Each entry lists the Hi-Lo and Zen thresholds, then the higher-count action.
+const standIndices={
+ '16/10':[0,0,'S'], '16/9':[5,8,'S'], '15/10':[4,12,'S'],
+ '13/2':[-1,-2,'S'], '13/3':[-2,-4,'S'],
+ '12/2':[3,6,'S'], '12/3':[2,3,'S'], '12/4':[0,1,'S'],
+ '12/5':[-2,-2,'S'], '12/6':[-1,-1,'S'],
+ '11/11':[1,1,'D'], '10/10':[4,7,'D'], '10/11':[4,5,'D'],
+ '9/2':[1,2,'D'], '9/7':[3,7,'D'],
+ 'TT/5':[5,10,'P'], 'TT/6':[4,9,'P']
+};
+const hitIndices={
+ ...standIndices,
+ '12/6':[-3,-5,'S'], '11/11':[-1,-2,'D'], '10/11':[3,4,'D'], 'TT/6':[4,8,'P']
+};
+function currentIndices(){return hitSoft17?hitIndices:standIndices}
+function indexActions(rule){
+ const high=rule[2];
+ return {limit:rule[active.id==='hilo'?0:1],low:high==='P'?'S':'H',high}
+}
+function drawIndices(){
+ $('indexRule').textContent=dealerRuleText(hitSoft17)+'.';
+ $('refHilo').setAttribute('aria-pressed',String(active.id==='hilo'));
+ $('refZen').setAttribute('aria-pressed',String(active.id==='zen'));
+ $('refCount').textContent=active.name+' TC '+fixed(active.running*52/remaining);
+ function row(hand,dealer,limit,below,above,base){
+  const cell=action=>'<td'+(action===base?'':' class="different" aria-label="'+action+' (deviation)"')+'>'+action+'</td>';
+  return '<tr><th scope="row">'+hand+'</th><td>'+dealer+'</td><td>'+signed(limit)+'</td>'+cell(below)+cell(above)+'</tr>'
+ }
+ let html='';
+ for(const [key,rule] of Object.entries(currentIndices())){
+  const [total,up]=key.split('/'),pair=total==='TT';
+  const {limit,low,high}=indexActions(rule);
+  const base=lesson(pair?'Pair':'Hard',pair?10:Number(total),Number(up))[0];
+  html+=row(pair?'10, 10':'Hard '+total,up==='11'?'A':up,limit,names[low],names[high],names[base])
+ }
+ $('indexRows').innerHTML=html+row('Insurance','A',active.insuranceIndex,'Decline','Buy','Decline')
+}
+$('openIndices').onclick=()=>{drawIndices();$('indexGuide').showModal();$('indexGuide').scrollTop=0};
+$('exitIndices').onclick=()=>$('indexGuide').close();
+$('refHilo').onclick=()=>selectSystem(systems[0]);
+$('refZen').onclick=()=>selectSystem(systems[1]);
+function strategy(kind,total,up,canDouble=true){
+ const [base,reason]=lesson(kind,total,up);
+ if(!canDouble&&base==='D'){
+  const stand=kind==='Soft'&&total>=18;
+  return [stand?'S':'H','Doubling requires two cards. '+(stand?'Keep soft '+total+' against this upcard.':'Take another card.'),false]
+ }
+ const key=kind==='Hard'?total:kind==='Pair'&&total===10?'TT':kind==='Pair'&&total===5?10:null;
+ const rule=currentIndices()[key+'/'+up];
+ if(!$('deviations').checked||!rule)return [base,reason,false];
+ const {limit,low,high}=indexActions(rule);
+ if(high==='D'&&!canDouble)return ['H','Doubling requires two cards. Hit instead.',false];
+ const tc=active.running*52/remaining;
+ const above=tc>=limit;
+ const move=above?high:low;
+ const shown=!above&&Number(fixed(tc))===limit?tc.toFixed(4):fixed(tc);
+ const explanation=active.name+(hideCounts.checked?'':' TC '+shown+(above?' ≥ ':' < ')+signed(limit))+' · '+names[move]+(move!==base?' instead of '+names[base].toLowerCase()+'.':' matches basic strategy.');
+ return [move,explanation,move!==base]
+}
+function refreshStrategy(){
+ $('grid').textContent=$('deviations').checked?'Live Strategy':'Basic Strategy';
+ if(phase==='play'&&!locked){
+  [answer,why]=strategy(k,n,d,hands[index].cards.length===2)
+ }
+ if($('indexGuide').open)drawIndices();
+ if($('guide').open)drawChart()
 }
 function turn(){
  const cards=hands[index].cards;
@@ -262,11 +1032,7 @@ function turn(){
  if(cards.length===2&&hands.length<4&&val(cards[0].rank)===val(cards[1].rank)){
   k='Pair';n=val(cards[0].rank)
  }
- ;[answer,why]=lesson(k,n,d);
- if(cards.length>2&&answer==='D'){
-  answer=k==='Soft'&&n===18?'S':'H';
-  why=answer==='S'?'Doubling is only available on two cards. Keep soft 18 against this upcard.':'Doubling is only available on two cards. Take a card to improve your total without risking a bust.'
- }
+ refreshStrategy();
  render()
 }
 function advance(){
@@ -279,7 +1045,9 @@ function advance(){
  dealerStep()
 }
 function dealerStep(){
- if(hands.every(h=>value(h.cards).sum>21)||value(dealer).sum>=17){settle();return}
+ const {sum,soft}=value(dealer);
+ const drawAgain=sum<17||(sum===17&&soft&&hitSoft17);
+ if(!drawAgain||hands.every(h=>value(h.cards).sum>21)){settle();return}
  render();
  setTimeout(()=>{dealer.push(draw());dealerStep()},720)
 }
@@ -288,9 +1056,12 @@ function settle(){
  const dv=value(dealer).sum,dbj=dv===21&&dealer.length===2;
  for(const h of hands){
   const v=value(h.cards).sum,bj=hands.length===1&&h.cards.length===2&&v===21;
-  h.delta=dbj?(bj?0:-1):bj?1.5:v>21?-h.stake:dv>21||v>dv?h.stake:v===dv?0:-h.stake;
+  h.delta=dbj?(bj?0:-h.stake):bj?Math.round(h.stake*1.5):v>21?-h.stake:dv>21||v>dv?h.stake:v===dv?0:-h.stake;
   net+=h.delta;
-  h.outcome=h.delta===0?'Push':(h.delta>0?(bj?'Blackjack ':'Win '):'Loss ')+signed(h.delta)
+  h.outcome=h.delta===0?'Push':(h.delta>0?(bj?'Blackjack ':'Win '):'Loss ')+resultMoney(h.delta)
+ }
+ if(hideCounts.checked&&quizEnabled.checked&&++roundsSinceQuiz>=interval){
+  roundsSinceQuiz=0;quizDue=true
  }
  render()
 }
@@ -303,7 +1074,7 @@ function act(m){
   h.cards.push(draw());
   if(!h.splitAce&&value(h.cards).sum<21){turn();return}
  }else if(m!=='S'){
-  if(m==='D')h.stake=2;
+  if(m==='D')h.stake+=commitBet();
   h.cards.push(draw());
   if(m==='H'&&value(h.cards).sum<21){turn();return}
  }
@@ -319,17 +1090,31 @@ function play(ok){
 }
 function choose(m){
  if(busy||locked||$(m).disabled)return;
+ refreshStrategy();
  locked=true;const ok=m===answer;play(ok);count++;hits+=Number(ok);streak=ok?streak+1:0;
  $('score').textContent=hits*10;$('run').textContent=streak;$('rate').textContent=Math.round(100*hits/count)+'%';
  for(let btn of $('choices').children)btn.disabled=true;
  const prior=face(hands[index].cards)+' vs '+ranks[u];
  $('result').style.color=ok?'#84ebba':'#ffab95';$('result').textContent=ok?'Correct! +10 · '+names[answer]:'You chose '+names[m]+'. Best play · '+names[answer];
- $('reason').textContent=prior+' · '+why;act(m);
+ const reason=$('reason');
+ reason.textContent=prior+' · ';
+ // Keep the last decision's count separate so hiding it also covers earlier feedback.
+ const detail=why.match(/^(.+?) (TC .+?) · (.+)$/);
+ if(detail){
+  const span=document.createElement('span');
+  span.className='countDetail';span.textContent=' '+detail[2];
+  reason.append(detail[1],span,' · '+detail[3])
+ }else reason.append(why);
+ act(m);
  if(ok){$('score').style.animation='none';void $('score').offsetWidth;$('score').style.animation='pop .4s'}
 }
 for(let m in names){let btn=document.createElement('button');btn.id=m;btn.innerHTML=names[m]+'<kbd>'+m+'</kbd>';btn.onclick=()=>choose(m);$('choices').append(btn)}
 $('next').onclick=deal;$('audio').onclick=()=>{$('audio').textContent=(sound=!sound)?'Sound on':'Sound off'};
-function showChart(){
+function drawChart(){
+ const live=$('deviations').checked;
+ $('chartTitle').textContent=$('grid').textContent;
+ $('chartMode').hidden=!live;
+ $('chartMode').textContent=countLabel(active.running*52/remaining)+' · * differs from basic strategy';
  let html='';
  for(let [kind,min,max] of [['Hard',5,20],['Soft',13,20],['Pair',2,11]]){
  html+='<tr><th>'+kind+'</th>'+[2,3,4,5,6,7,8,9,10,'A'].map(v=>'<th>'+v+'</th>').join('')+'</tr>';
@@ -337,15 +1122,20 @@ function showChart(){
  let r=i===11?'A':i;
  html+='<tr><th>'+(kind==='Pair'?r+' / '+r:i)+'</th>';
  for(let j=2;j<=11;j++){
- let move=lesson(kind,i,j)[0];if(answer&&kind===k&&i===n&&j===d)move=answer;html+='<td class="'+move+(answer&&kind===k&&i===n&&j===d?' current':'')+'">'+move+'</td>'
+ const current=!!answer&&kind===k&&i===n&&j===d;
+ const [move,detail,changed]=strategy(kind,i,j,!current||hands[index].cards.length===2);
+ html+='<td class="'+move+(current?' current':'')+'"'+(changed?' title="'+detail.replace('<','&lt;')+'"':'')+'>'+move+(changed?'*':'')+'</td>'
  }html+='</tr>'
  }}
- $('chart').innerHTML=html;$('lookup').textContent=!answer?'No active decision':$('total').textContent+' vs '+ranks[u]+' → '+names[answer];
+ $('chart').innerHTML=html;$('lookup').textContent=!answer?'No active decision':$('total').textContent+' vs '+ranks[u]+' → '+names[answer]+(live?' · '+why:'');
+}
+function showChart(){
+ drawChart();
  $('guide').showModal();document.querySelector('.current')?.scrollIntoView({block:'center'});
 }
 $('grid').onclick=showChart;$('close').onclick=()=>$('guide').close();
 document.addEventListener('keydown',e=>{
- if(e.repeat||e.altKey||e.ctrlKey||e.metaKey)return;
+ if(quiz.open||e.target===quizEvery||$('shoeDialog').open||$('indexGuide').open||$('spread').open||e.target===bet||e.repeat||e.altKey||e.ctrlKey||e.metaKey)return;
  let key=e.key.toUpperCase();if(key==='G'){if($('guide').open)$('guide').close();else showChart();return}
  if($('guide').open)return;
  if(Object.hasOwn(names,key))choose(key);
